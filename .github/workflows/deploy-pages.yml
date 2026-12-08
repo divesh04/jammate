@@ -21,8 +21,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
-      - name: Install pinned audio libraries
-        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Check application
         run: |
           node --check app.js
@@ -31,16 +29,13 @@ jobs:
           node test-tracker.js
           node --check rhythm.js
           node test-rhythm.js
-          node --check harmony.js
-          node test-harmony.js
+          node --check backing.js
+          node test-backing.js
           node test-phase.js
       - name: Package static app
         run: |
-          mkdir -p _site/vendor _site/licenses
-          cp node_modules/meyda/dist/web/meyda.min.js _site/vendor/
-          cp node_modules/tonal/browser/tonal.min.js _site/vendor/
-          find node_modules -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' \) -exec cp --parents '{}' _site/licenses/ \;
-          cp index.html style.css tracker.js rhythm.js harmony.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
+          mkdir -p _site
+          cp index.html style.css tracker.js rhythm.js backing.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
