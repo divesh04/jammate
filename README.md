@@ -18,3 +18,6 @@ Run node test-tracker.js and node --check app.js. Serve locally with python -m h
 - v0.7 improvisation
 
 Beat subdivision and downbeat ambiguities remain. The consistency score is heuristic. Third-party licenses must be reviewed before integrating any code. This preview has a simplified interface and does not persist preferences yet.
+
+## v0.2.1 — iPhone feedback
+Louder compressed drum mix with audible kick harmonics, speaker/echo cancellation and headphone modes, onset peak picking, explicit subdivisions, tempo lock and bounded phase correction. Real-device verification pending. Start at low hardware volume. Speaker echo cancellation and audio routing depend on iOS.
