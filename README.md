@@ -33,3 +33,6 @@ Network-first document navigation, versioned JS/CSS, offline shell fallback, unc
 
 ## v0.2.5 — simplified app
 Removes the recording and calibration interface. Guitar audio samples are provided separately for offline research and estimator validation, not collected by the app. All 18 grooves and existing live microphone rhythm tracking remain unchanged. Do not commit personal recordings to the public repository.
+
+## v0.2.6 — multi-scale rhythm and groove suggestions
+Auto mode uses a rolling 12-second onset-strength autocorrelation, comparing subdivision, beat, half-measure and measure lags, with a weighted phase estimate and conservative half-time tie breaking. Three sufficiently strong attacks establish the learning start; the existing 12–14 s join/fallback remains. Quarter/eighth modes retain the previous interval tracker. The recommendation uses estimated BPM, attacks per beat and weighted off-beat accents; it does not classify musical genre and never overrides the selected groove. Headphone-only adaptation remains bounded; speaker tempo remains fixed. Personal audio files are not included in the public repository. Offline replay of four recordings informed the design; intended BPM labels and actual iPhone testing are still needed.
