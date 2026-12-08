@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.3.0',CACHE='jammate-v'+VERSION;
+const VERSION='0.3.1',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
 const FILES=['./index.html','./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./harmony.js?v='+VERSION,'./vendor/meyda.min.js?v='+VERSION,'./vendor/tonal.min.js?v='+VERSION,'./manifest.webmanifest','./icon.svg'];
