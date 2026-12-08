@@ -39,3 +39,6 @@ Auto mode uses a rolling 12-second onset-strength autocorrelation, comparing sub
 
 ## v0.2.7 — automatic groove and microphone cutoff
 When the automatic tempo estimate is reliable, the suggested groove is applied before the first drum hit. Existing 12–14 second join/fallback timing is unchanged. Microphone tracks are stopped 25 seconds after listening begins (or a deliberate Relearn), even if no guitar is detected; drums already playing continue at their current tempo and groove. The 25-second limit includes any initial silence. Speaker mode still freezes tempo after joining; optional headphone adaptation ends at microphone cutoff. User may change groove manually after join. No recording or uploading.
+
+## v0.2.8 — faster pulse recognition
+Auto tempo range extends to 180 BPM with a mild high-tempo prior. Prefer the faster octave only when both beat-level and four-beat correlation are stronger, and the overall scores are close. Dense fast guitar playing gets a full-time pop or funk groove rather than half-time rock. Add manual Double tempo (clamped to existing 200 BPM maximum). Regression tests cover the octave selection rule and dense-guitar groove selection. No personal recordings are stored in this repository. Real-device tests remain pending.
