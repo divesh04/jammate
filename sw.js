@@ -1,8 +1,8 @@
 'use strict';
-const VERSION='0.2.3',CACHE='jammate-v'+VERSION;
+const VERSION='0.2.4',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
-const FILES=['./index.html','./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./app.js?v='+VERSION,'./manifest.webmanifest','./icon.svg'];
+const FILES=['./index.html','./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./samples.js?v='+VERSION,'./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(FILES.map(p=>new Request(url(p),{cache:'reload'})));

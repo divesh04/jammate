@@ -27,3 +27,6 @@ Start jam opens the microphone; after detected guitar sound the app learns for 1
 
 ## v0.2.3 — reliable updates
 Network-first document navigation, versioned JS/CSS, offline shell fallback, uncached release metadata, update checks on launch/foreground/online and every minute while idle, and explicit reload control. Active jams are not automatically interrupted. Existing v0.2.2 clients may need one final cache-busting load to migrate. Audio and tracking algorithms are unchanged.
+
+## v0.2.4 — guitar calibration and groove expansion
+18 original 4/4 grooves, including ghost snares and open hats. Record up to 45 seconds of guitar without drums, or import a local audio file. Export audio and JSON onset/tempo diagnostics; imported audio has metadata only, not onset diagnostics. Samples are held in memory, not uploaded or persisted. Share them manually for offline analysis; the app does not automatically train or alter its estimator. Recording format depends on browser. Physical iPhone tests pending.
