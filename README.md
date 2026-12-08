@@ -3,7 +3,7 @@
 Offline-first adaptive drum accompaniment for guitar. No paid API or audio upload. Original dependency-free implementation, not a fork of BTrack or GuitarScope.
 
 ## Deploy
-In Settings → Pages select Deploy from a branch, main, /(root). Open https://divesh04.github.io/jammate/ in iPhone Safari after publication and choose Share → Add to Home Screen. Load once online before offline use. Use headphones, allow microphone access, and keep the app foregrounded.
+In Settings → Pages select GitHub Actions. The Deploy JamMate workflow publishes on pushes to main. Open https://divesh04.github.io/jammate/ in iPhone Safari after publication and choose Share → Add to Home Screen. Load once online before offline use. Use headphones, allow microphone access, and keep the app foregrounded.
 
 ## Test
 Run node test-tracker.js and node --check app.js. Serve locally with python -m http.server 8000 for desktop browser tests. iPhone microphone, audio latency, SVG icon and offline installation require real-device verification.
@@ -24,3 +24,6 @@ Louder compressed drum mix with audible kick harmonics, speaker/echo cancellatio
 
 ## v0.2.2 — automatic join
 Start jam opens the microphone; after detected guitar sound the app learns for 12 seconds, starts on a predicted beat when confident, or falls back to the preset at 14 seconds. Silence does not start playback. Auto tempo searches 55–140 BPM and favors subdivisions. Speaker playback holds the learned tempo; optional headphone-only slow live adaptation is bounded to ±15% of learned tempo and 1 BPM/s. Half tempo and Relearn provide manual corrections. Device testing pending.
+
+## v0.2.3 — reliable updates
+Network-first document navigation, versioned JS/CSS, offline shell fallback, uncached release metadata, update checks on launch/foreground/online and every minute while idle, and explicit reload control. Active jams are not automatically interrupted. Existing v0.2.2 clients may need one final cache-busting load to migrate. Audio and tracking algorithms are unchanged.

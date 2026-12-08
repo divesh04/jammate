@@ -64,4 +64,42 @@ function detect(){
 }
 function animate(){if(raf)return;const loop=()=>{raf=0;if(listening){detect();maybeJoin(ctx.currentTime);}if(playing)while(queue.length&&queue[0].t<=ctx.currentTime){const b=queue.shift();document.querySelectorAll('#beats i').forEach((x,i)=>x.classList.toggle('on',i===b.i));}if(listening||playing)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}
 $('subdivision').onchange=()=>{if(listening&&!playing){beginLearn();}else{reset();status(playing?'Tempo held; Relearn to apply rhythm mode':'Ready to jam');}};$('half').onclick=()=>{manual(bpm/2);status('Half tempo · '+Math.round(bpm)+' BPM');};$('lock').onclick=()=>{if($('follow').checked){$('follow').checked=false;phaseCorrection=0;status('Tempo locked');hint('Drums hold the learned tempo. Re-enable Auto follow to track again.');}else{$('follow').checked=true;reset();status('Finding tempo');}};$('tempo').oninput=e=>manual(+e.target.value);$('follow').onchange=()=>{reset();status($('follow').checked?(playing?'Tempo held; Relearn to estimate again':'Finding tempo'):'Manual tempo');};$('reset').onclick=()=>{if(playing)stopDrums();taps=[];$('follow').checked=true;if(listening)beginLearn();else{reset();$('start').click();}};$('tap').onclick=()=>{const t=performance.now()/1000;if(taps.length&&t-taps.at(-1)>2)taps=[];taps.push(t);taps=taps.slice(-6);if(taps.length>1)manual(60*(taps.length-1)/(t-taps[0]));};$('volume').oninput=()=>{if(playing)master.gain.setTargetAtTime(gain(),ctx.currentTime,.03);};$('style').onchange=()=>{$('swing').value=['blues','jazz'].includes($('style').value)?32:0;};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums();if(listening)stopMic();}});window.addEventListener('pagehide',()=>{stopDrums();if(listening)stopMic();});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('cache').textContent='Offline assets cached').catch(()=>$('cache').textContent='Offline cache unavailable');
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums();if(listening)stopMic();}});window.addEventListener('pagehide',()=>{stopDrums();if(listening)stopMic();});
+// Release management: never interrupt an active jam automatically.
+const APP_VERSION='0.2.3';
+let registration=null,checking=false,availableVersion=null;
+function updateNotice(v){availableVersion=v;$('cache').textContent='Update available'+(v?' · v'+v:'')+' — reload when ready';$('applyUpdate').hidden=false;}
+async function checkUpdate(manual=false){
+ if(checking)return;
+ checking=true;$('checkUpdate').disabled=true;
+ if(manual)$('cache').textContent='Checking for updates…';
+ try{
+  if(registration)await registration.update().catch(()=>{});
+  const r=await fetch('./version.json?check='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('Version check unavailable');
+  const data=await r.json();
+  if(typeof data.version!=='string'||!/^\d+\.\d+\.\d+$/.test(data.version))throw Error('Invalid release metadata');
+  if(data.version!==APP_VERSION){updateNotice(data.version);}
+  else if(!availableVersion){$('cache').textContent='Up to date · v'+APP_VERSION;}
+ }catch{
+  if(!availableVersion)$('cache').textContent='Cannot check online · using v'+APP_VERSION;
+ }finally{checking=false;$('checkUpdate').disabled=false;}
+}
+$('checkUpdate').onclick=()=>checkUpdate(true);
+$('applyUpdate').onclick=()=>{
+ if((playing||listening)&&!window.confirm('Reloading stops your current jam. Continue?'))return;
+ const target=new URL(location.href);target.searchParams.set('update',Date.now());location.replace(target.href);
+};
+if('serviceWorker'in navigator){
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  registration=reg;
+  navigator.serviceWorker.ready.then(()=>{if(!availableVersion&&!checking)$('cache').textContent='Offline assets cached · v'+APP_VERSION;});
+  reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed')checkUpdate();});});
+  checkUpdate();
+ }).catch(()=>{$('cache').textContent='Offline cache unavailable';checkUpdate();});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>checkUpdate());
+}else{checkUpdate();}
+window.addEventListener('online',()=>checkUpdate());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
+setInterval(()=>{if(!document.hidden&&!playing&&!listening)checkUpdate();},60000);
+
