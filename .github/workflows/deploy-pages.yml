@@ -33,6 +33,7 @@ jobs:
           node test-rhythm.js
           node --check harmony.js
           node test-harmony.js
+          node test-phase.js
       - name: Package static app
         run: |
           mkdir -p _site/vendor _site/licenses
