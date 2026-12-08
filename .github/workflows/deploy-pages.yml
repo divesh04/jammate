@@ -25,13 +25,12 @@ jobs:
         run: |
           node --check app.js
           node --check sw.js
-          node --check samples.js
           node test-grooves.js
           node test-tracker.js
       - name: Package static app
         run: |
           mkdir -p _site
-          cp index.html style.css tracker.js app.js grooves.js samples.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
+          cp index.html style.css tracker.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

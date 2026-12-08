@@ -50,10 +50,10 @@ function detect(){
  floor=.995*floor+.005*Math.min(rms,floor*2+.001);if(autoPending&&learnAt===null&&frames>12&&rms>Math.max(.004,floor*2.5)&&novelty>threshold)learnAt=now;
  // Pick local peaks rather than counting every frame of a strum; timestamp the peak.
  if(frames>12&&prevNovelty>prevThreshold&&prevNovelty>=olderNovelty&&prevNovelty>novelty&&prevRms>Math.max(.0018,floor*1.7)&&prevTime-lastAttack>Math.max(.11,tracker.period*.16)){
-  lastAttack=prevTime;if(window.sampleTrace)window.sampleTrace(prevTime,prevNovelty,prevRms);if(autoPending&&learnAt===null)learnAt=prevTime;
+  lastAttack=prevTime;if(autoPending&&learnAt===null)learnAt=prevTime;
   if($('follow').checked&&(!playing||($('adapt').checked&&$('inputmode').value==='headphones'))){
    const r=tracker.add(prevTime);
-   if(r){if(window.sampleEstimate)window.sampleEstimate(now,r);lastEstimate=now;if(playing){const dt=clamp(now-liveAt,0,1),target=clamp(r.bpm,learnedBpm*.85,learnedBpm*1.15);tempo(bpm+clamp(target-bpm,-dt,dt));liveAt=now;}else{tempo(r.bpm);if(!autoPending)status(r.confidence>.7?'Following rhythm':'Acquiring tempo');hint('Rhythmic consistency '+Math.round(r.confidence*100)+'% · '+tracker.onsets.length+' recent onsets');}
+   if(r){lastEstimate=now;if(playing){const dt=clamp(now-liveAt,0,1),target=clamp(r.bpm,learnedBpm*.85,learnedBpm*1.15);tempo(bpm+clamp(target-bpm,-dt,dt));liveAt=now;}else{tempo(r.bpm);if(!autoPending)status(r.confidence>.7?'Following rhythm':'Acquiring tempo');hint('Rhythmic consistency '+Math.round(r.confidence*100)+'% · '+tracker.onsets.length+' recent onsets');}
     if(playing&&lastBeat!==null){const period=60/bpm,err=r.phase-lastBeat-Math.round((r.phase-lastBeat)/period)*period;phaseCorrection=clamp(err*.22,-.025,.025);}
    }
   }
@@ -66,7 +66,7 @@ function animate(){if(raf)return;const loop=()=>{raf=0;if(listening){detect();ma
 $('subdivision').onchange=()=>{if(listening&&!playing){beginLearn();}else{reset();status(playing?'Tempo held; Relearn to apply rhythm mode':'Ready to jam');}};$('half').onclick=()=>{manual(bpm/2);status('Half tempo · '+Math.round(bpm)+' BPM');};$('lock').onclick=()=>{if($('follow').checked){$('follow').checked=false;phaseCorrection=0;status('Tempo locked');hint('Drums hold the learned tempo. Re-enable Auto follow to track again.');}else{$('follow').checked=true;reset();status('Finding tempo');}};$('tempo').oninput=e=>manual(+e.target.value);$('follow').onchange=()=>{reset();status($('follow').checked?(playing?'Tempo held; Relearn to estimate again':'Finding tempo'):'Manual tempo');};$('reset').onclick=()=>{if(playing)stopDrums();taps=[];$('follow').checked=true;if(listening)beginLearn();else{reset();$('start').click();}};$('tap').onclick=()=>{const t=performance.now()/1000;if(taps.length&&t-taps.at(-1)>2)taps=[];taps.push(t);taps=taps.slice(-6);if(taps.length>1)manual(60*(taps.length-1)/(t-taps[0]));};$('volume').oninput=()=>{if(playing)master.gain.setTargetAtTime(gain(),ctx.currentTime,.03);};for(const [id,p] of Object.entries(patterns)){const o=document.createElement('option');o.value=id;o.textContent=p.name;$('style').append(o);}$('style').value='rock';$('style').onchange=()=>{$('swing').value=patterns[$('style').value].swing;};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums();if(listening)stopMic();}});window.addEventListener('pagehide',()=>{stopDrums();if(listening)stopMic();});
 // Release management: never interrupt an active jam automatically.
-const APP_VERSION='0.2.4';
+const APP_VERSION='0.2.5';
 let registration=null,checking=false,availableVersion=null;
 function updateNotice(v){availableVersion=v;$('cache').textContent='Update available'+(v?' · v'+v:'')+' — reload when ready';$('applyUpdate').hidden=false;}
 async function checkUpdate(manual=false){
