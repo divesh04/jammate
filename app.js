@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let bpm=100,tracker=new BeatTracker(bpm),ctx,master,noise,stream,source,analyser,playing=false,listening=false,timer=0,raf=0,next=0,step=0,queue=[],lastBeat=null,lastAttack=-Infinity,lastEstimate=-Infinity,prev=null,base=0,dev=0,rms0=0,frames=0,taps=[],wake=null,prevNovelty=0,prevThreshold=0,prevRms=0,prevTime=0,olderNovelty=0,floor=.001,phaseCorrection=0,learnAt=null,learnDefault=100,learnedBpm=null,liveAt=0,autoPending=false;
-const patterns=DrumGrooves,rhythm=new RhythmModel();let warmAttacks=[],lastHybrid=null,suggested=null;
+const patterns=DrumGrooves,rhythm=new RhythmModel();let warmAttacks=[],lastHybrid=null,suggested=null,micTimer=0,micDeadline=0;const MIC_SECONDS=25;
 const status=s=>$('status').textContent=s,hint=s=>$('hint').textContent=s;
 function tempo(v){bpm=clamp(v,35,200);$('bpm').value=Math.round(bpm);$('tempo').value=Math.round(bpm);}
 function reset(){tracker.reset(bpm,$('subdivision').value);rhythm.reset();warmAttacks=[];lastHybrid=null;suggested=null;$('suggestion').textContent='Play guitar to get a groove suggestion.';$('useSuggestion').disabled=true;prev=null;base=dev=rms0=frames=0;prevNovelty=prevThreshold=prevRms=prevTime=olderNovelty=0;floor=.001;phaseCorrection=0;lastAttack=lastEstimate=-Infinity;}
@@ -21,11 +21,13 @@ function startDrums(auto=false){
  const start=ctx.currentTime+.05;next=listening&&$('follow').checked&&ctx.currentTime-lastEstimate<2?tracker.nextBeat(start)??start:start;
  master.gain.setTargetAtTime(gain(),ctx.currentTime,.008);timer=setInterval(schedule,20);schedule();$('play').textContent='Stop drums';
  status(auto?'Drums joined · '+Math.round(bpm)+' BPM': 'Drums playing');
- hint($('adapt').checked&&$('inputmode').value==='headphones'?'Slow live adaptation enabled.':'Tempo held steady. Use Half tempo or Relearn if needed.');
+ hint((auto?patterns[$('style').value].name+' · ':'')+($('adapt').checked&&$('inputmode').value==='headphones'?'Slow adaptation until mic turns off.':'Tempo held steady. Microphone switches off after 25 seconds.'));
  awake();animate();return true;
 }
 $('play').onclick=async()=>{if(playing){stopDrums();return;}$('play').disabled=true;try{if(!listening)session('playback');await audio();startDrums();}catch(e){hint(e.message);stopDrums();}finally{$('play').disabled=false;}};
-function beginLearn(){learnAt=null;learnDefault=bpm;learnedBpm=null;autoPending=true;reset();status('Listening for guitar');hint('Play naturally. Drums will join about 12 seconds after sound is detected.');}
+function armMicLimit(){clearTimeout(micTimer);micDeadline=performance.now()+MIC_SECONDS*1000;micTimer=setTimeout(()=>{if(listening)finishListening();},MIC_SECONDS*1000);}
+function finishListening(){if(!listening)return;stopMic(true);}
+function beginLearn(){learnAt=null;learnDefault=bpm;learnedBpm=null;autoPending=true;reset();status('Listening for guitar');hint('Play naturally. Drums join in about 12 seconds; microphone turns off after 25 seconds.');armMicLimit();}
 function showSuggestion(){const g=rhythm.suggest(bpm,tracker.phase,learnAt??-Infinity);if(!g)return;suggested=g.id;$('suggestion').textContent='Suggested: '+patterns[g.id].name+' — '+g.reason+((lastHybrid?.ambiguous)?' (tempo uncertain)':'');$('useSuggestion').disabled=false;}
 function maybeJoin(now){
  if(!autoPending||playing||learnAt===null)return;
@@ -33,10 +35,10 @@ function maybeJoin(now){
  if(elapsed<12){status('Learning rhythm · '+Math.ceil(12-elapsed)+' s');return;}
  const reliable=$('follow').checked&&tracker.confidence>=.55&&now-lastEstimate<3&&($('subdivision').value==='auto'?rhythm.attacks.filter(a=>a[0]>=learnAt).length>=5:tracker.onsets.length>=5);
  if(!reliable&&elapsed<14)return;
- if(reliable)showSuggestion();else if($('follow').checked){tempo(learnDefault);reset();}
+ if(reliable){showSuggestion();if(suggested&&patterns[suggested]){$('style').value=suggested;$('style').onchange();$('suggestion').textContent='Automatically selected: '+patterns[suggested].name;$('useSuggestion').disabled=false;}}else if($('follow').checked){tempo(learnDefault);reset();}
  if(startDrums(true)&&!reliable&&$('follow').checked){status('Drums joined · preset '+Math.round(bpm)+' BPM');hint('Could not confidently detect tempo. Use Tap tempo or Relearn.');}
 }
-function stopMic(){autoPending=false;learnAt=null;listening=false;stream?.getTracks().forEach(t=>t.stop());source?.disconnect();stream=source=analyser=null;session('playback');$('inputmode').disabled=false;reset();$('level').value=0;$('start').textContent='Start jam';status(playing?'Drums playing':'Ready to jam');release();}
+function stopMic(expired=false){clearTimeout(micTimer);micTimer=0;micDeadline=0;autoPending=false;learnAt=null;listening=false;stream?.getTracks().forEach(t=>t.stop());source?.disconnect();stream=source=analyser=null;session('playback');$('inputmode').disabled=false;$('level').value=0;$('start').textContent='Start jam';phaseCorrection=0;if(playing){status('Drums playing · mic off');hint('Microphone off. '+patterns[$('style').value].name+' · '+Math.round(bpm)+' BPM. Relearn to listen again.');if(ctx?.state!=='running')ctx?.resume().catch(()=>{});}else{reset();status(expired===true?'Listening ended · mic off':'Ready to jam');if(expired===true)hint('25-second listening limit reached. Tap Start jam to try again.');}release();}
 $('start').onclick=async()=>{if(listening){stopMic();return;}$('start').disabled=true;try{session('play-and-record');await audio();if(!navigator.mediaDevices?.getUserMedia)throw Error('Microphone requires HTTPS or localhost.');const speaker=$('inputmode').value==='speaker';stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:speaker,noiseSuppression:false,autoGainControl:false,channelCount:1}});session('play-and-record');$('inputmode').disabled=true;if(document.hidden){stopMic();return;}await audio();source=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=0;source.connect(analyser);analyser.wave=new Float32Array(analyser.fftSize);analyser.freq=new Float32Array(analyser.frequencyBinCount);if(playing)stopDrums();listening=true;$('follow').checked=true;beginLearn();stream.getAudioTracks().forEach(t=>t.addEventListener('ended',stopMic));$('start').textContent='Stop listening';status('Listening for guitar');awake();animate();}catch(e){stopMic();hint('Microphone unavailable: '+e.message);}finally{$('start').disabled=false;}};
 function detect(){
  if(!analyser||ctx.state!=='running')return;
@@ -66,11 +68,11 @@ function detect(){
  olderNovelty=prevNovelty;prevNovelty=novelty;prevThreshold=threshold;prevRms=rms;prevTime=now;
  if(!playing&&!autoPending&&$('follow').checked&&now-lastAttack>3&&lastEstimate>-Infinity){reset();status('Waiting for guitar');hint('Holding last tempo. Resume playing to reacquire.');}
 }
-function animate(){if(raf)return;const loop=()=>{raf=0;if(listening){detect();maybeJoin(ctx.currentTime);}if(playing)while(queue.length&&queue[0].t<=ctx.currentTime){const b=queue.shift();document.querySelectorAll('#beats i').forEach((x,i)=>x.classList.toggle('on',i===b.i));}if(listening||playing)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}
+function animate(){if(raf)return;const loop=()=>{raf=0;if(listening){if(micDeadline&&performance.now()>=micDeadline)finishListening();else{detect();maybeJoin(ctx.currentTime);}}if(playing)while(queue.length&&queue[0].t<=ctx.currentTime){const b=queue.shift();document.querySelectorAll('#beats i').forEach((x,i)=>x.classList.toggle('on',i===b.i));}if(listening||playing)raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}
 $('subdivision').onchange=()=>{if(listening&&!playing){beginLearn();}else{reset();status(playing?'Tempo held; Relearn to apply rhythm mode':'Ready to jam');}};$('half').onclick=()=>{manual(bpm/2);status('Half tempo · '+Math.round(bpm)+' BPM');};$('lock').onclick=()=>{if($('follow').checked){$('follow').checked=false;phaseCorrection=0;status('Tempo locked');hint('Drums hold the learned tempo. Re-enable Auto follow to track again.');}else{$('follow').checked=true;reset();status('Finding tempo');}};$('tempo').oninput=e=>manual(+e.target.value);$('follow').onchange=()=>{reset();status($('follow').checked?(playing?'Tempo held; Relearn to estimate again':'Finding tempo'):'Manual tempo');};$('reset').onclick=()=>{if(playing)stopDrums();taps=[];$('follow').checked=true;if(listening)beginLearn();else{reset();$('start').click();}};$('tap').onclick=()=>{const t=performance.now()/1000;if(taps.length&&t-taps.at(-1)>2)taps=[];taps.push(t);taps=taps.slice(-6);if(taps.length>1)manual(60*(taps.length-1)/(t-taps[0]));};$('volume').oninput=()=>{if(playing)master.gain.setTargetAtTime(gain(),ctx.currentTime,.03);};for(const [id,p] of Object.entries(patterns)){const o=document.createElement('option');o.value=id;o.textContent=p.name;$('style').append(o);}$('style').value='rock';$('style').onchange=()=>{$('swing').value=patterns[$('style').value].swing;};$('useSuggestion').onclick=()=>{if(suggested&&patterns[suggested]){$('style').value=suggested;$('style').onchange();}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums();if(listening)stopMic();}});window.addEventListener('pagehide',()=>{stopDrums();if(listening)stopMic();});
 // Release management: never interrupt an active jam automatically.
-const APP_VERSION='0.2.6';
+const APP_VERSION='0.2.7';
 let registration=null,checking=false,availableVersion=null;
 function updateNotice(v){availableVersion=v;$('cache').textContent='Update available'+(v?' · v'+v:'')+' — reload when ready';$('applyUpdate').hidden=false;}
 async function checkUpdate(manual=false){
