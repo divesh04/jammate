@@ -48,3 +48,6 @@ Meyda 5.6.3 (MIT, https://github.com/meyda/meyda) computes chroma and RMS; Tonal
 
 ## v0.3.1 — automatic continuous listening for adaptive bass
 Enabling adaptive bass is explicit consent for continuous microphone listening in headphone mode. The bass toggle automatically cancels the 25-second cutoff during a session; disabling bass restores the original session deadline unless continuous chord listening is independently enabled. If the microphone is already off, Start jam or Relearn is required to reopen it. Stop listening always releases the microphone and mutes bass. Drum-only default remains 25 seconds. Rhythm estimation and chord recognition algorithms are unchanged.
+
+## v0.3.2 — accessible harmony controls
+Harmony and bass controls are enabled in either audio setup when libraries initialize. Speaker mode is experimental, uses the existing microphone echo cancellation, lower bass gain, and fixed drum tempo during playback; headphones remain recommended. Enabling bass or continuous chords during drum playback resumes microphone capture without resetting the drum scheduler. Resume chord listening is an explicit microphone action. Stop listening always turns off capture and pauses bass; default drum-only cutoff remains 25 seconds. Real acoustic echo rejection and chord accuracy on iPhone remain unverified.
