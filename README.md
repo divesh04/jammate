@@ -75,3 +75,6 @@ Separate button and page for real JJazzLab Toolkit 5.2.1-generated MIDI (LGPL-2.
 
 ## v0.4.6 — fix empty JJazzLab catalog
 Implements the missing SharedRdbInstanceProvider method, resolves styles against the actual 4/4 rhythm database and requires successful export plus nonempty valid MIDI catalog before publishing. Catalog requests are network-first and versioned. The browser reports catalog errors explicitly. Actual generator execution must pass CI before release.
+
+## v0.4.7 — native JJazzLab playback
+Replaces the JJazzLab Tone.js transport with Web Audio buffer scheduling; MIDI parsing still uses Magenta. Uses the same official SGM Plus sample files, with explicit sample decoding and errors, bounded fetch concurrency, live output meter, volume, test tone and explicit audio unlock on user gestures. MIDI timing and transposition remain unchanged. Samples are loaded during Prepare; no audio upload. Model-generated MusicVAE playback and drum engine unchanged. Mock scheduler tests cover sample selection, scheduling, output meter and stop; device audio remains unverified.

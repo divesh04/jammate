@@ -35,13 +35,15 @@ jobs:
           node test-vae.js
           node --check jjazz-lab.js
           node test-jjazz.js
+          node --check jjazz-player.js
+          node test-jjazz-player.js
           node test-catalog.js --self-test
       - name: Install pinned Magenta browser library
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Package static app
         run: |
           mkdir -p _site
-          cp index.html style.css tracker.js rhythm.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll vae.html vae-core.js vae-lab.js jjazz.html jjazz-core.js jjazz-lab.js _site/
+          cp index.html style.css tracker.js rhythm.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll vae.html vae-core.js vae-lab.js jjazz.html jjazz-core.js jjazz-player.js jjazz-lab.js _site/
           mkdir -p _site/vendor
           cp node_modules/@magenta/music/dist/magentamusic.js _site/vendor/magentamusic.js
           if [ -f node_modules/@magenta/music/LICENSE ]; then cp node_modules/@magenta/music/LICENSE _site/vendor/MAGENTA-LICENSE.txt; fi
