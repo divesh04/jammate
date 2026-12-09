@@ -12,5 +12,7 @@ function transform(seq,from,to,bpm,drums=true,bars=0){
  const end=Math.max(...notes.map(n=>n.endTime)),duration=Math.max(end,(Number(seq.totalTime)||0)*ratio,bars*4*60/original*ratio);
  return {notes,totalTime:duration,tempos:(seq.tempos?.length?seq.tempos:[{time:0,qpm:original}]).map(t=>({...t,time:t.time*ratio,qpm:t.qpm/ratio})),timeSignatures:(seq.timeSignatures||[]).map(t=>({...t,time:t.time*ratio}))};
 }
-const api={keys,transform};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.JJazzCore=api;
+function catalogGroups(catalog,genre,progression){const rows=catalog.filter(x=>x.genre&&x.progressionId&&Number.isInteger(x.track));return {genres:[...new Set(rows.map(x=>x.genre))],progressions:[...new Map(rows.filter(x=>x.genre===genre).map(x=>[x.progressionId,x.progression])).entries()],tracks:rows.filter(x=>x.genre===genre&&x.progressionId===progression).sort((a,b)=>a.track-b.track)};}
+function transposeChords(chords,from,to){const a=keys.indexOf(from),b=keys.indexOf(to);if(a<0||b<0)return [];return (chords||[]).map(s=>s.replace(/^[A-G](?:#|b)?/,r=>keys[(keys.indexOf(r)+b-a+12)%12]||r));}
+const api={keys,transform,catalogGroups,transposeChords};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.JJazzCore=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

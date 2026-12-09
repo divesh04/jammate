@@ -52,7 +52,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Generate JJazzLab MIDI catalog
-        timeout-minutes: 8
+        timeout-minutes: 12
         run: |
           mkdir -p _site/jjazz-tracks
           printf '[]' > _site/jjazz-tracks/catalog.json
