@@ -1,30 +1,43 @@
-/* Original percussion arrangements. No pitch or chord inference. */
+/* Original pitched backing arrangements, no automatic chord recognition. */
 (function(root){
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const styles={auto:'Adaptive',minimal:'Minimal',acoustic:'Acoustic',rock:'Rock / pop',funk:'Funk / Latin',electronic:'Electronic',drums:'Drums only'};
+const keys=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const styles={auto:'Adaptive',pad:'Ambient pad',keys:'Soft electric piano',arp:'Gentle arpeggio',pulse:'Synth pulse',drums:'Drums only'};
+const progressions={
+ drone:{name:'Tonic / fifth (open harmony)',chords:[[0,[0,7]]]},
+ pop:{name:'I – V – vi – IV (major)',chords:[[0,[0,4,7]],[7,[0,4,7]],[9,[0,3,7]],[5,[0,4,7]]]},
+ major:{name:'I – IV – V – I (major)',chords:[[0,[0,4,7]],[5,[0,4,7]],[7,[0,4,7]],[0,[0,4,7]]]},
+ minor:{name:'i – VI – III – VII (minor)',chords:[[0,[0,3,7]],[8,[0,4,7]],[3,[0,4,7]],[10,[0,4,7]]]},
+ minor2:{name:'i – iv – VII – i (minor)',chords:[[0,[0,3,7]],[5,[0,3,7]],[10,[0,4,7]],[0,[0,3,7]]]},
+ jazz:{name:'ii – V – I – I (major)',chords:[[2,[0,3,7,10]],[7,[0,4,7,10]],[0,[0,4,7,11]],[0,[0,4,7,11]]]}
+};
 function choose(groove,bpm,features={}){
- const density=Number.isFinite(features?.density)?features.density:1.5,sync=Number.isFinite(features?.sync)?features.sync:.3;
- if(density>2.6)return {style:'minimal',reason:'Dense guitar rhythm; leave space'};
- if(['ballad','jazz','country','bossa','blues','shuffle'].includes(groove)||bpm<75)return {style:'acoustic',reason:'Light acoustic texture'};
- if(['house','disco','hiphop'].includes(groove))return {style:'electronic',reason:'Regular pulse and electronic groove'};
- if(['funk','latin','reggae'].includes(groove)||sync>.48)return {style:'funk',reason:'Syncopated guitar accents'};
- return {style:'rock',reason:'Balanced backbeat and phrase accents'};
+ const density=Number.isFinite(features?.density)?features.density:1.5;
+ if(density>2.6||bpm<75)return {style:'pad',reason:'Leave room for the guitar'};
+ if(['house','disco','hiphop'].includes(groove))return {style:'pulse',reason:'Steady electronic pulse'};
+ if(['ballad','country','blues','shuffle'].includes(groove))return {style:'arp',reason:'Gentle chord-tone motion'};
+ return {style:'keys',reason:'Light rhythmic keyboard accompaniment'};
 }
-function events(style,bar,step,intensity=.55){
- if(style==='drums')return [];
- const v=clamp(Number(intensity)||0,0,1),out=[],add=(voice,gain)=>{if(v>0)out.push({voice,gain:gain*v});};
- const phrase=bar%8,fill=phrase===3||phrase===7;
- // Alternate sparse and fuller sections without changing the pulse.
- const full=phrase>=4,scale=full?1:.75;
- if(style==='minimal'){if(step===6||step===14)add('shaker',.12*scale);}
- if(style==='acoustic'){if(step%4===2)add('shaker',.20*scale);if(full&&step===12)add('rim',.12);}
- if(style==='rock'){if(step%4===2)add('tambourine',.18*scale);if(full&&(step===4||step===12))add('clap',.16);}
- if(style==='funk'){if([2,5,10,13].includes(step))add('shaker',.19*scale);if(full&&[3,11].includes(step))add('rim',.18);}
- if(style==='electronic'){if(step%4===2)add('shaker',.17*scale);if(step===4||step===12)add('clap',.22*scale);}
- if(style!=='minimal'&&fill&&[13,15].includes(step))add('fill',step===15?.22:.14);
- if(style!=='minimal'&&phrase===0&&bar>0&&step===0)add('crash',.19);
+function chord(key,progression,bar,barsPerChord=1){
+ const k=keys.indexOf(key),p=progressions[progression];if(k<0||!p)return null;
+ const [offset,intervals]=p.chords[Math.floor(Math.max(0,bar)/(barsPerChord===2?2:1))%p.chords.length];
+ const root=(k+offset)%12,pcs=intervals.map(i=>(root+i)%12);
+ // Compact mid-register voicings; omit a competing low bass line.
+ const notes=pcs.map(pc=>60+(pc+12)%12).sort((a,b)=>a-b);
+ const suffix=intervals.length===2?'5':intervals[1]===3?(intervals.length===4?'m7':'m'):intervals.length===4?(intervals[3]===11?'maj7':'7'):'';
+ return {name:keys[root]+suffix,notes,root};
+}
+function events(style,bar,step,intensity=.5,key='',progression='drone',barsPerChord=1){
+ if(style==='drums'||!styles[style])return [];
+ const c=chord(key,progression,bar,barsPerChord),v=clamp(Number(intensity)||0,0,1);if(!c||!v)return [];
+ const out=[],add=(notes,beats,gain,voice)=>out.push({notes,beats,gain:gain*v,voice});
+ const n=c.notes;
+ if(style==='pad'&&step===0)add(n,3.85,.19,'pad');
+ if(style==='keys'&&(step===0||step===8))add(n,step===0?1.7:1.2,step===0?.27:.20,'keys');
+ if(style==='arp'&&step%2===0){const seq=[0,1,2,1,0,1,2,1];add([n[seq[step/2]%n.length]],.43,.30,'keys');}
+ if(style==='pulse'&&step%4===2)add(n,.40,.22,'pulse');
  return out;
 }
-const api={styles,choose,events};
+const api={styles,keys,progressions,choose,chord,events};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BackingArrangement=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
