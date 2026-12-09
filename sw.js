@@ -1,8 +1,8 @@
 'use strict';
-const VERSION='0.4.1',CACHE='jammate-v'+VERSION;
+const VERSION='0.4.2',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
-const FILES=['./index.html','./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./backing.js?v='+VERSION,'./manifest.webmanifest','./icon.svg'];
+const FILES=['./index.html','./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./backing.js?v='+VERSION,'./samples.js?v='+VERSION,'./sounds/vcsl-fm-piano/52.mp3','./sounds/vcsl-fm-piano/60.mp3','./sounds/vcsl-fm-piano/64.mp3','./sounds/vcsl-fm-piano/72.mp3','./sounds/vcsl-concert-harp/55.mp3','./sounds/vcsl-concert-harp/62.mp3','./sounds/vcsl-concert-harp/69.mp3','./sounds/vcsl-concert-harp/76.mp3','./sounds/vcsl-vibraphone/53.mp3','./sounds/vcsl-vibraphone/60.mp3','./sounds/vcsl-vibraphone/67.mp3','./sounds/vcsl-vibraphone/74.mp3','./sounds/vsco2-pizzicato-strings/55.mp3','./sounds/vsco2-pizzicato-strings/62.mp3','./sounds/vsco2-pizzicato-strings/69.mp3','./sounds/vsco2-pizzicato-strings/76.mp3','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(FILES.map(p=>new Request(url(p),{cache:'reload'})));

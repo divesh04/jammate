@@ -31,11 +31,14 @@ jobs:
           node test-rhythm.js
           node --check backing.js
           node test-backing.js
+          node --check samples.js
+          node test-samples.js
           node test-phase.js
       - name: Package static app
         run: |
           mkdir -p _site
-          cp index.html style.css tracker.js rhythm.js backing.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
+          cp index.html style.css tracker.js rhythm.js backing.js samples.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
+          cp -r sounds _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

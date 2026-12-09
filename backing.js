@@ -2,7 +2,7 @@
 (function(root){
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const keys=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const styles={auto:'Adaptive',pad:'Ambient pad',keys:'Soft electric piano',arp:'Gentle arpeggio',pulse:'Synth pulse',drums:'Drums only'};
+const styles={auto:'Adaptive',pad:'Ambient pad',keys:'Electric piano',arp:'Concert harp',vibes:'Vibraphone',pizz:'Pizzicato strings',pulse:'Synth pulse',drums:'Drums only'};
 const progressions={
  drone:{name:'Tonic / fifth (open harmony)',chords:[[0,[0,7]]]},
  pop:{name:'I – V – vi – IV (major)',chords:[[0,[0,4,7]],[7,[0,4,7]],[9,[0,3,7]],[5,[0,4,7]]]},
@@ -23,21 +23,23 @@ function chord(key,progression,bar,barsPerChord=1){
  const [offset,intervals]=p.chords[Math.floor(Math.max(0,bar)/(barsPerChord===2?2:1))%p.chords.length];
  const root=(k+offset)%12,pcs=intervals.map(i=>(root+i)%12);
  // Compact mid-register voicings; omit a competing low bass line.
- const notes=pcs.map(pc=>60+(pc+12)%12).sort((a,b)=>a-b);
+ const notes=pcs.map(pc=>60+(pc+6)%12-6).sort((a,b)=>a-b);
  const suffix=intervals.length===2?'5':intervals[1]===3?(intervals.length===4?'m7':'m'):intervals.length===4?(intervals[3]===11?'maj7':'7'):'';
  return {name:keys[root]+suffix,notes,root};
 }
+function transition(previous,next){return {keep:next.filter(n=>previous.includes(n)),enter:next.filter(n=>!previous.includes(n)),leave:previous.filter(n=>!next.includes(n))};}
 function events(style,bar,step,intensity=.5,key='',progression='drone',barsPerChord=1){
- if(style==='drums'||!styles[style])return [];
+ if(style==='drums'||style==='pad'||!styles[style])return [];
  const c=chord(key,progression,bar,barsPerChord),v=clamp(Number(intensity)||0,0,1);if(!c||!v)return [];
- const out=[],add=(notes,beats,gain,voice)=>out.push({notes,beats,gain:gain*v,voice});
- const n=c.notes;
- if(style==='pad'&&step===0)add(n,3.85,.19,'pad');
- if(style==='keys'&&(step===0||step===8))add(n,step===0?1.7:1.2,step===0?.27:.20,'keys');
- if(style==='arp'&&step%2===0){const seq=[0,1,2,1,0,1,2,1];add([n[seq[step/2]%n.length]],.43,.30,'keys');}
- if(style==='pulse'&&step%4===2)add(n,.40,.22,'pulse');
+ const phrase=bar%4,n=c.notes,out=[];
+ const add=(notes,beats,gain,voice,stagger=0)=>out.push({notes,beats,gain:gain*v,voice,stagger,delay:[.003,.009,.005,.014][phrase]});
+ if(style==='keys'){const starts=[[0,6,11],[2,8,13],[0,7,12],[0,5,10]][phrase],i=starts.indexOf(step);if(i>=0)add(i===1?n.slice(1):n,[1.65,1.4,1.35][i],[.30,.22,.25][i],'keys',.017);}
+ if(style==='arp'){const starts=[[0,3,6,8,11,14],[1,4,6,10,12,15],[0,2,5,8,11,13],[0,4,7,10,13]][phrase],i=starts.indexOf(step);if(i>=0)add([n[(i+phrase)%n.length]+(i%3===2?12:0)],.92,.32*(i===0?1:.78),'arp');}
+ if(style==='vibes'&&[[2,8,13],[0,6,11],[3,9,14],[1,7,12]][phrase].includes(step))add([n[(step+phrase)%n.length]+12],1.5,.29,'vibes');
+ if(style==='pizz'&&[[0,5,10,14],[2,7,12],[0,6,9,14],[1,5,11]][phrase].includes(step))add([n[(step+phrase)%n.length]],.75,.28,'pizz');
+ if(style==='pulse'&&[[2,6,10,14],[0,6,9,14],[2,7,10,13],[0,5,10,14]][phrase].includes(step))add(n,.62,.19,'pulse',.009);
  return out;
 }
-const api={styles,keys,progressions,choose,chord,events};
+const api={styles,keys,progressions,choose,chord,events,transition};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BackingArrangement=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
