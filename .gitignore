@@ -1,0 +1,5 @@
+node_modules/
+_site/
+jjazz-generator/target/
+.DS_Store
+*.log
