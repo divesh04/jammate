@@ -63,3 +63,6 @@ Original synthesized pad, electric-piano-like keys, arpeggio and synth pulse pla
 
 ## v0.4.2 — sampled instruments and continuous phrasing
 Four CC0 sample banks (electric piano, harp, vibraphone and pizzicato strings) from VCSL / VSCO 2 CE by Versilian Studios, converted by MIDI Field Guide. The 16 MP3s and original license notices are committed unchanged from https://github.com/wustep/midi/tree/4e082ee225ae4ce237f1d3462cc3cc4d6b783413/public/sounds. Source and destination Git blob hashes matched. No build-time downloader or third-party runtime requests. Offline cache includes all samples. Four-bar phrases vary timing, articulation and velocity; pads hold common tones and fade changed notes. Manual key/progression and drum phase retained. Synth fallback if decoding fails. Actual sound quality not yet tested on iPhone.
+
+## v0.4.3 — restore drums-only baseline
+Remove all melodic arrangements, bundled instrument samples, associated controls and extra percussion experiments from the current release. Retain 18 grooves, hybrid tempo estimation, auto groove selection, phase adjustment, half/double tempo and 25-second microphone cutoff. Earlier experimental commits remain in history. Evaluate existing trained music models and established arrangers separately before integrating any new accompaniment engine.

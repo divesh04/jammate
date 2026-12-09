@@ -1,8 +1,8 @@
 {
   "name": "jammate",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "scripts": {
-    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-backing.js && node test-phase.js && node test-samples.js"
+    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-phase.js"
   }
 }
