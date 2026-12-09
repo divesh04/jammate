@@ -30,10 +30,18 @@ jobs:
           node --check rhythm.js
           node test-rhythm.js
           node test-phase.js
+          node --check vae-core.js
+          node --check vae-lab.js
+          node test-vae.js
+      - name: Install pinned Magenta browser library
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Package static app
         run: |
           mkdir -p _site
-          cp index.html style.css tracker.js rhythm.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll _site/
+          cp index.html style.css tracker.js rhythm.js app.js grooves.js manifest.webmanifest sw.js icon.svg version.json .nojekyll vae.html vae-core.js vae-lab.js _site/
+          mkdir -p _site/vendor
+          cp node_modules/@magenta/music/dist/magentamusic.js _site/vendor/magentamusic.js
+          if [ -f node_modules/@magenta/music/LICENSE ]; then cp node_modules/@magenta/music/LICENSE _site/vendor/MAGENTA-LICENSE.txt; fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

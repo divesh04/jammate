@@ -1,8 +1,11 @@
 {
   "name": "jammate",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "scripts": {
-    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-phase.js"
+    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-phase.js && node test-vae.js"
+  },
+  "dependencies": {
+    "@magenta/music": "1.23.1"
   }
 }

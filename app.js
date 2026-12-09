@@ -4,7 +4,7 @@ let bpm=100,tracker=new BeatTracker(bpm),ctx,master,noise,stream,source,analyser
 let phaseTarget=0,phaseApplied=0,phaseAtBeat=0;
 const patterns=DrumGrooves,rhythm=new RhythmModel();let warmAttacks=[],lastHybrid=null,suggested=null,micTimer=0,micDeadline=0;const MIC_SECONDS=25;
 const status=s=>$('status').textContent=s,hint=s=>$('hint').textContent=s;
-function tempo(v){bpm=clamp(v,35,200);$('bpm').value=Math.round(bpm);$('tempo').value=Math.round(bpm);}
+function tempo(v){bpm=clamp(v,35,200);$('bpm').value=Math.round(bpm);$('tempo').value=Math.round(bpm);$('vaeLink').href='./vae.html?bpm='+Math.round(bpm);}
 function reset(){tracker.reset(bpm,$('subdivision').value);rhythm.reset();warmAttacks=[];lastHybrid=null;suggested=null;$('suggestion').textContent='Play guitar to get a groove suggestion.';$('useSuggestion').disabled=true;prev=null;base=dev=rms0=frames=0;prevNovelty=prevThreshold=prevRms=prevTime=olderNovelty=0;floor=.001;phaseCorrection=0;lastAttack=lastEstimate=-Infinity;}
 function manual(v){$('follow').checked=false;tempo(v);learnDefault=bpm;learnedBpm=bpm;reset();status('Manual tempo');}
 function session(type){try{if(navigator.audioSession)navigator.audioSession.type=type;}catch{}}
@@ -79,7 +79,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums(
 // Release management: never interrupt an active jam automatically.
 
 $('phase').oninput=e=>setPhase(e.target.value);$('phaseReset').onclick=()=>setPhase(0);setPhase(0);
-const APP_VERSION='0.4.3';
+const APP_VERSION='0.4.4';
 let registration=null,checking=false,availableVersion=null;
 function updateNotice(v){availableVersion=v;$('cache').textContent='Update available'+(v?' · v'+v:'')+' — reload when ready';$('applyUpdate').hidden=false;}
 async function checkUpdate(manual=false){
