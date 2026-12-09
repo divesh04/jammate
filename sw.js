@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='0.4.5',CACHE='jammate-v'+VERSION;
+const VERSION='0.4.6',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
 const FILES=['./index.html','./vae.html','./jjazz.html','./jjazz-core.js?v='+VERSION,'./jjazz-lab.js?v='+VERSION,'./vae-core.js?v='+VERSION,'./vae-lab.js?v='+VERSION,'./style.css?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./manifest.webmanifest','./icon.svg'];
@@ -33,6 +33,7 @@ self.addEventListener('fetch',e=>{
   // Never serve stale version metadata, even when offline.
   e.respondWith(online(req).catch(()=>new Response('Offline',{status:503})));return;
  }
+ if(u.pathname.includes('/jjazz-tracks/')){e.respondWith(online(req).catch(()=>Response.error()));return;}
  if(req.mode==='navigate'){e.respondWith(navigation(req));return;}
  e.respondWith((async()=>{
   const c=await caches.open(CACHE);

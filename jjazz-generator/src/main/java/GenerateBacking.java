@@ -27,7 +27,9 @@ public class GenerateBacking {
         }
         public boolean isInitialized(){return db!=null;}
         public RhythmDatabase get(){if(db==null)initialize();return db;}
-        public void markForStartupRefresh(boolean b){}
+        private boolean refresh;
+        public void markForStartupRefresh(boolean b){refresh=b;}
+        public boolean isMarkedForStartupRefresh(){return refresh;}
     }
     record Style(String id,String label,String rhythm){}
     record Progression(String id,String label,String[] chords){}
@@ -37,9 +39,27 @@ public class GenerateBacking {
         var provider=SharedRdbInstanceProvider.getDefault();
         if(provider==null)throw new IllegalStateException("Rhythm database provider unavailable");
         var db=provider.get();
-        var styles=List.of(new Style("pop","Cool 8-beat","Cool8Beat.S737.sst-ID"),
-                new Style("bossa","Bossa nova","BossaNova2.S469.prs-ID"),
-                new Style("rock","Blues rock","BluesRock.S524.sst-ID"));
+        System.out.println("Available rhythms: "+db.toStatsString());
+        var available=db.getRhythms(TimeSignature.FOUR_FOUR);
+        var styles=new ArrayList<Style>();
+        var preferred=List.of(new Style("pop","Cool 8-beat","Cool8Beat.S737.sst-ID"),new Style("bossa","Bossa nova","BossaNova2.S469.prs-ID"),new Style("rock","Blues rock","BluesRock.S524.sst-ID"));
+        for(var s:preferred){
+            var found=db.getRhythm(s.rhythm());
+            if(found==null){
+                String query=s.id().equals("bossa")?"bossa":s.id().equals("rock")?"rock":"8beat";
+                found=available.stream().filter(r->(r.name()+" "+r.rhythmUniqueId()).toLowerCase(Locale.ROOT).replace(" ","").contains(query)).findFirst().orElse(null);
+            }
+            if(found!=null)styles.add(new Style(s.id(),found.name(),found.rhythmUniqueId()));
+        }
+        if(styles.isEmpty()){
+            int index=0;
+            for(var r:available){
+                if(r.rvInfos().size()<2)continue;
+                styles.add(new Style("style-"+(++index),r.name(),r.rhythmUniqueId()));
+                if(index==3)break;
+            }
+        }
+        System.out.println("Selected rhythms: "+styles);
         var progs=List.of(new Progression("major","I V vi IV",new String[]{"C","G","Am","F"}),
                 new Progression("minor","i VI III VII",new String[]{"Cm","Ab","Eb","Bb"}));
         var entries=new ArrayList<String>();
@@ -64,7 +84,7 @@ public class GenerateBacking {
                 var seq=MidiSystem.getSequence(file.toFile());int count=0;
                 for(var track:seq.getTracks())for(int i=0;i<track.size();i++)if(track.get(i).getMessage() instanceof ShortMessage m && m.getCommand()==ShortMessage.NOTE_ON && m.getData2()>0 && m.getChannel()!=9)count++;
                 if(count<20)throw new IllegalStateException("Too few pitched MIDI notes");
-                entries.add(String.format("{\"id\":\"%s\",\"label\":\"%s / %s\",\"file\":\"%s.mid\",\"key\":\"C\",\"mode\":\"%s\",\"bpm\":100,\"bars\":16}",id,style.label(),prog.label(),id,prog.id()));
+                entries.add(String.format("{\"id\":\"%s\",\"label\":\"%s / %s\",\"file\":\"%s.mid\",\"key\":\"C\",\"mode\":\"%s\",\"bpm\":100,\"bars\":16}",id,style.label().replaceAll("[^a-zA-Z0-9 ._/-]", ""),prog.label(),id,prog.id()));
                 System.out.println("Generated "+id+" with "+count+" pitched notes");
             }catch(Exception e){Files.deleteIfExists(file);System.err.println(id+": "+e);e.printStackTrace();}
         }

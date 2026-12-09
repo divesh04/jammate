@@ -35,6 +35,7 @@ jobs:
           node test-vae.js
           node --check jjazz-lab.js
           node test-jjazz.js
+          node test-catalog.js --self-test
       - name: Install pinned Magenta browser library
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Package static app
@@ -45,17 +46,17 @@ jobs:
           cp node_modules/@magenta/music/dist/magentamusic.js _site/vendor/magentamusic.js
           if [ -f node_modules/@magenta/music/LICENSE ]; then cp node_modules/@magenta/music/LICENSE _site/vendor/MAGENTA-LICENSE.txt; fi
       - uses: actions/setup-java@v4
-        continue-on-error: true
         with:
           distribution: temurin
           java-version: '25'
-      - name: Generate JJazzLab MIDI catalog (optional experimental mode)
-        continue-on-error: true
+      - name: Generate JJazzLab MIDI catalog
         timeout-minutes: 8
         run: |
           mkdir -p _site/jjazz-tracks
           printf '[]' > _site/jjazz-tracks/catalog.json
           mvn -B -f jjazz-generator/pom.xml compile exec:exec
+      - name: Validate MIDI catalog before deployment
+        run: node test-catalog.js _site/jjazz-tracks
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

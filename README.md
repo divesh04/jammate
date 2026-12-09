@@ -72,3 +72,6 @@ An independent `vae.html` lab uses the pinned Apache-2.0 @magenta/music 1.23.1 b
 
 ## v0.4.5 — JJazzLab lab
 Separate button and page for real JJazzLab Toolkit 5.2.1-generated MIDI (LGPL-2.1 upstream, https://github.com/jjazzboss/JJazzLabToolkit). Java 25/Maven generation in CI uses original 8-bar chord charts repeated with a variation for 16-bar tracks. Catalog includes only successful exports with pitched notes; optional build step fails independently of drummer/MusicVAE. Initial target styles: Cool 8-beat, bossa nova, blues rock, major/minor progressions. Import a desktop JJazzLab MIDI export if catalog unavailable. Browser uses Magenta SoundFontPlayer and rescales unquantized timestamps to preserve phrasing, transposes pitched notes only, optionally filters drums. No live Java inference on phone or new server. Source key must be set for imports; does not change chord quality. No mic/upload. Generated tracks and iPhone playback not verified until CI and real-device tests.
+
+## v0.4.6 — fix empty JJazzLab catalog
+Implements the missing SharedRdbInstanceProvider method, resolves styles against the actual 4/4 rhythm database and requires successful export plus nonempty valid MIDI catalog before publishing. Catalog requests are network-first and versioned. The browser reports catalog errors explicitly. Actual generator execution must pass CI before release.
