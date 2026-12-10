@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><script src="./eval-deps/node_modules/meyda/dist/web/meyda.min.js"></script><script type="module">
+import {createBeatFinder} from './upstream-beatfinder.mjs';
+import {createRealtimeBpmAnalyzer} from './eval-deps/node_modules/realtime-bpm-analyzer/dist/index.esm.js';
+window.runTest=async(url)=>{const ctx=new AudioContext();let engine;const changes=[];try{await ctx.resume();const buffer=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const source=ctx.createBufferSource();source.buffer=buffer;engine=await createBeatFinder({audioContext:ctx,source,Meyda:window.Meyda,createRealtimeBpmAnalyzer});const start=ctx.currentTime;engine.on('bpmChange',({bpm})=>changes.push({time:ctx.currentTime-start,bpm}));source.start();await new Promise(r=>setTimeout(r,Math.ceil(buffer.duration*1000)));return {estimated:changes.at(-1)?.bpm??null,changes};}finally{if(engine)engine.stop({closeContext:true});else await ctx.close();}};
+</script>
