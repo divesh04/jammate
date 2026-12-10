@@ -1,9 +1,9 @@
 {
   "name": "jammate",
-  "version": "0.4.10",
+  "version": "0.4.11",
   "private": true,
   "scripts": {
-    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-phase.js && node test-vae.js && node test-jjazz.js && node test-catalog.js --self-test && node test-jjazz-player.js"
+    "test": "node test-tracker.js && node test-rhythm.js && node test-grooves.js && node test-phase.js && node test-vae.js && node test-jjazz.js && node test-catalog.js --self-test && node test-jjazz-player.js && node test-ui.js && node test-tuner.mjs"
   },
   "dependencies": {
     "@magenta/music": "1.23.1"

@@ -1,8 +1,8 @@
 'use strict';
-const VERSION='0.4.10',CACHE='jammate-v'+VERSION;
+const VERSION='0.4.11',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
-const FILES=['./index.html','./vae.html','./jjazz.html','./jjazz-core.js?v='+VERSION,'./jjazz-player.js?v='+VERSION,'./jjazz-lab.js?v='+VERSION,'./vae-core.js?v='+VERSION,'./vae-lab.js?v='+VERSION,'./style.css?v='+VERSION,'./navigation.js?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./manifest.webmanifest','./icon.svg','./icon.svg?v='+VERSION];
+const FILES=['./index.html','./tuner.html','./tuner.mjs?v='+VERSION,'./tuner-core.mjs','./vendor/pitchy.mjs','./vendor/fft.mjs','./vae.html','./jjazz.html','./jjazz-core.js?v='+VERSION,'./jjazz-player.js?v='+VERSION,'./jjazz-lab.js?v='+VERSION,'./vae-core.js?v='+VERSION,'./vae-lab.js?v='+VERSION,'./style.css?v='+VERSION,'./navigation.js?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./manifest.webmanifest','./icon.svg','./icon.svg?v='+VERSION];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(FILES.map(p=>new Request(url(p),{cache:'reload'})));
@@ -23,7 +23,7 @@ async function online(req,timeout=4000){
 async function navigation(req){
  try{const r=await online(req);if(r.ok)return r;}catch{}
  const c=await caches.open(CACHE);
- const path=new URL(req.url).pathname;return await c.match(url(path.endsWith('/jjazz.html')?'./jjazz.html':path.endsWith('/vae.html')?'./vae.html':'./index.html'))||Response.error();
+ const path=new URL(req.url).pathname;return await c.match(url(path.endsWith('/tuner.html')?'./tuner.html':path.endsWith('/jjazz.html')?'./jjazz.html':path.endsWith('/vae.html')?'./vae.html':'./index.html'))||Response.error();
 }
 self.addEventListener('fetch',e=>{
  const req=e.request;

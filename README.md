@@ -1,10 +1,12 @@
 # JamMate
 
-Free guitar practice companion for iPhone Safari and desktop browsers. Three independent modes:
+Free guitar practice companion for iPhone Safari and desktop browsers. Four independent modes:
 
 - **JJazzLab**: multitrack backing arrangements organized by genre, chord progression and track number. Select key and BPM, prepare and play. Optional MIDI import, drums and looping.
 - **Adaptive drummer**: 18 grooves, automatic tempo and groove selection, manual tempo and phase adjustment. Drums join after roughly 12–14 seconds of detected playing; microphone turns off after 25 seconds.
 - **MusicVAE** (experimental): pretrained chord-conditioned generation in the browser.
+
+- **Guitar tuner**: local monophonic pitch detection using Pitchy 4.1.0 and fft.js 4.0.4; auto/manual string selection, alternate tunings, chromatic mode, cents and adjustable A4 reference.
 
 ## Use
 Open https://divesh04.github.io/jammate/ in Safari. Add to Home Screen if desired. The drum engine works offline once cached; backing-track modes need internet for instrument samples and MusicVAE weights. Keep the app in the foreground. The backing modes use independent playback clocks and do not listen to your guitar.
@@ -23,4 +25,7 @@ Use Node.js and npm. Run `npm install --ignore-scripts` and `npm test`. The GitH
 JJazzLab Toolkit: https://github.com/jjazzboss/JJazzLabToolkit (LGPL-2.1 upstream). Magenta Music 1.23.1: https://github.com/magenta/magenta-js (Apache-2.0). Official Magenta SGM Plus instrument samples are loaded during backing preparation; the MusicVAE lab additionally downloads the official checkpoint. No custom external downloader, paid API, audio upload or personal guitar recordings in the repository. Imported MIDI stays local.
 
 ## Current release
-v0.4.10: orange theme, persistent top-level Drummer / JJazzLab / MusicVAE navigation, compact statuses and expandable advanced controls. Native Safari range thumb styling ensures orange even without accent-color support. Switching modes stops the previous audio session. All three modes, tests, playback engines and track generation are retained. The previous v0.4.8 build verified 126 MIDI files. Detailed earlier development notes remain in [Git history](https://github.com/divesh04/jammate/blob/6807f24a86dd1fa3e8a7b23bc08f77c76375cf9b/README.md).
+v0.4.10: orange theme, persistent top-level Drummer / JJazzLab / MusicVAE navigation, compact statuses and expandable advanced controls. Native Safari range thumb styling ensures orange even without accent-color support. Switching modes stops the previous audio session. All four modes, tests, playback engines and track generation are retained. The previous v0.4.8 build verified 126 MIDI files. Detailed earlier development notes remain in [Git history](https://github.com/divesh04/jammate/blob/6807f24a86dd1fa3e8a7b23bc08f77c76375cf9b/README.md).
+
+## v0.4.11 — guitar tuner
+Fourth top-level tab, with the existing orange theme. Vendored upstream Pitchy v4.1.0 (MIT, https://github.com/ianprime0509/pitchy/tree/v4.1.0) and fft.js v4.0.4 (MIT, https://github.com/indutny/fft.js/tree/v4.0.4), adapted only at module import/export boundaries. Original license notices are included. No additional package downloads or CDN dependencies for the tuner. Cached for offline use after installation. The microphone is opened only when requested and released when stopping or leaving the page. One string at a time. Synthetic tests use the actual pitch library across two sample rates; physical guitar/iPhone accuracy remains unverified.

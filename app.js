@@ -79,7 +79,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopDrums(
 // Release management: never interrupt an active jam automatically.
 
 $('phase').oninput=e=>setPhase(e.target.value);$('phaseReset').onclick=()=>setPhase(0);setPhase(0);
-const APP_VERSION='0.4.10';
+const APP_VERSION='0.4.11';
 let registration=null,checking=false,availableVersion=null;
 function updateNotice(v){availableVersion=v;$('cache').textContent='Update available'+(v?' · v'+v:'')+' — reload when ready';$('applyUpdate').hidden=false;}
 async function checkUpdate(manual=false){
