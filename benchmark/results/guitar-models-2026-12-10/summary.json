@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-10",
+  "timing": {
+    "beatthis-final0": {
+      "method": "beatthis-final0",
+      "dataset": "GuitarSet CC BY 4.0 doi:10.5281/zenodo.3371780",
+      "training_overlap": "known possible overlap",
+      "overall": {
+        "n": 240,
+        "estimates": 237,
+        "errors": 0,
+        "within_1_pct_all": 67.08333333333333,
+        "within_05_pct_all": 60.416666666666664,
+        "octave_error_pct_estimated": 16.877637130801688,
+        "median_abs_error_bpm": 0.31460674157304425,
+        "beat_f1": 0.7876579579812388,
+        "downbeat_f1": 0.6200915442062154,
+        "median_future_grid_mae_ms": 36.827880512091085,
+        "median_inference_seconds": 0.33552124849995835
+      },
+      "by_mode": {
+        "comp": {
+          "n": 120,
+          "estimates": 120,
+          "errors": 0,
+          "within_1_pct_all": 85.0,
+          "within_05_pct_all": 81.66666666666667,
+          "octave_error_pct_estimated": 11.666666666666666,
+          "median_abs_error_bpm": 0.15100990784028312,
+          "beat_f1": 0.937082066869301,
+          "downbeat_f1": 0.90625,
+          "median_future_grid_mae_ms": 20.535721373569366,
+          "median_inference_seconds": 0.3348677834999876
+        },
+        "solo": {
+          "n": 120,
+          "estimates": 117,
+          "errors": 0,
+          "within_1_pct_all": 49.166666666666664,
+          "within_05_pct_all": 39.166666666666664,
+          "octave_error_pct_estimated": 22.22222222222222,
+          "median_abs_error_bpm": 0.9433962264151035,
+          "beat_f1": 0.6320620351321412,
+          "downbeat_f1": 0.4027130139889784,
+          "median_future_grid_mae_ms": 154.80519480519504,
+          "median_inference_seconds": 0.33647737250004184
+        }
+      }
+    },
+    "beatnetplus-nonpercussive": {
+      "method": "beatnetplus-nonpercussive",
+      "dataset": "GuitarSet CC BY 4.0 doi:10.5281/zenodo.3371780",
+      "training_overlap": "not independently verified",
+      "overall": {
+        "n": 240,
+        "estimates": 236,
+        "errors": 0,
+        "within_1_pct_all": 28.75,
+        "within_05_pct_all": 17.916666666666668,
+        "octave_error_pct_estimated": 26.271186440677965,
+        "median_abs_error_bpm": 41.71887034659826,
+        "beat_f1": 0.5901934322986955,
+        "downbeat_f1": 0.22180685358255453,
+        "median_future_grid_mae_ms": 70.67615465919603,
+        "median_inference_seconds": 0.9440409664999834
+      },
+      "by_mode": {
+        "comp": {
+          "n": 120,
+          "estimates": 116,
+          "errors": 0,
+          "within_1_pct_all": 38.333333333333336,
+          "within_05_pct_all": 28.333333333333332,
+          "octave_error_pct_estimated": 24.137931034482758,
+          "median_abs_error_bpm": 3.7287206185884685,
+          "beat_f1": 0.6438536456962358,
+          "downbeat_f1": 0.256993006993007,
+          "median_future_grid_mae_ms": 61.25079577285502,
+          "median_inference_seconds": 0.8628596099999299
+        },
+        "solo": {
+          "n": 120,
+          "estimates": 120,
+          "errors": 0,
+          "within_1_pct_all": 19.166666666666668,
+          "within_05_pct_all": 7.5,
+          "octave_error_pct_estimated": 28.333333333333332,
+          "median_abs_error_bpm": 71.52936341477235,
+          "beat_f1": 0.5389928418937586,
+          "downbeat_f1": 0.18994855559952512,
+          "median_future_grid_mae_ms": 73.80938914027166,
+          "median_inference_seconds": 0.9866438910000284
+        }
+      }
+    },
+    "beatnetplus-generic": {
+      "method": "beatnetplus-generic",
+      "dataset": "GuitarSet CC BY 4.0 doi:10.5281/zenodo.3371780",
+      "training_overlap": "not independently verified",
+      "overall": {
+        "n": 240,
+        "estimates": 239,
+        "errors": 0,
+        "within_1_pct_all": 15.833333333333334,
+        "within_05_pct_all": 10.416666666666666,
+        "octave_error_pct_estimated": 28.03347280334728,
+        "median_abs_error_bpm": 60.28571428571422,
+        "beat_f1": 0.5453489872274545,
+        "downbeat_f1": 0.17986734295747173,
+        "median_future_grid_mae_ms": 74.40712221684005,
+        "median_inference_seconds": 1.0227290635000372
+      },
+      "by_mode": {
+        "comp": {
+          "n": 120,
+          "estimates": 120,
+          "errors": 0,
+          "within_1_pct_all": 18.333333333333332,
+          "within_05_pct_all": 12.5,
+          "octave_error_pct_estimated": 27.5,
+          "median_abs_error_bpm": 45.53277545327752,
+          "beat_f1": 0.5895366996356065,
+          "downbeat_f1": 0.21785421785421785,
+          "median_future_grid_mae_ms": 71.08585858585835,
+          "median_inference_seconds": 0.9743707619999782
+        },
+        "solo": {
+          "n": 120,
+          "estimates": 119,
+          "errors": 0,
+          "within_1_pct_all": 13.333333333333334,
+          "within_05_pct_all": 8.333333333333334,
+          "octave_error_pct_estimated": 28.571428571428573,
+          "median_abs_error_bpm": 68.36363636363637,
+          "beat_f1": 0.5019186492709132,
+          "downbeat_f1": 0.1453055141579732,
+          "median_future_grid_mae_ms": 75.62009419152328,
+          "median_inference_seconds": 1.05080063850005
+        }
+      }
+    }
+  },
+  "onset": {
+    "all": {
+      "basic_pitch": {
+        "n": 40,
+        "tp": 1787,
+        "fp": 300,
+        "fn": 170,
+        "precision": 0.8562529947292765,
+        "recall": 0.9131323454266734,
+        "f1": 0.8837784371909001
+      },
+      "spectral": {
+        "n": 40,
+        "tp": 1848,
+        "fp": 725,
+        "fn": 109,
+        "precision": 0.7182277497085114,
+        "recall": 0.9443025038323966,
+        "f1": 0.8158940397350993
+      }
+    },
+    "comp": {
+      "basic_pitch": {
+        "n": 20,
+        "tp": 947,
+        "fp": 167,
+        "fn": 143,
+        "precision": 0.8500897666068222,
+        "recall": 0.8688073394495412,
+        "f1": 0.8593466424682396
+      },
+      "spectral": {
+        "n": 20,
+        "tp": 992,
+        "fp": 305,
+        "fn": 98,
+        "precision": 0.7648419429452583,
+        "recall": 0.9100917431192661,
+        "f1": 0.8311688311688312
+      }
+    },
+    "solo": {
+      "basic_pitch": {
+        "n": 20,
+        "tp": 840,
+        "fp": 133,
+        "fn": 27,
+        "precision": 0.8633093525179856,
+        "recall": 0.9688581314878892,
+        "f1": 0.9130434782608695
+      },
+      "spectral": {
+        "n": 20,
+        "tp": 856,
+        "fp": 420,
+        "fn": 11,
+        "precision": 0.670846394984326,
+        "recall": 0.9873125720876585,
+        "f1": 0.7988800746616892
+      }
+    }
+  },
+  "basic_pitch_median_seconds": 0.3879104075000157,
+  "groove": {
+    "clips": 40,
+    "cases": 80,
+    "generated": 72,
+    "skipped": 1,
+    "emptyPatterns": 7,
+    "medianInferenceSeconds": 0.2778675539999986,
+    "medianTaps": 15,
+    "medianHits": 19,
+    "medianRankingMargin": 0.029090909090909098,
+    "topPresetCounts": {
+      "ballad": 9,
+      "pop": 8,
+      "rock": 4,
+      "latin": 5,
+      "blues": 6,
+      "jazz": 2,
+      "hardrock": 1,
+      "country": 9,
+      "hiphop": 5,
+      "halftime": 9,
+      "metal": 2,
+      "shuffle": 4,
+      "bossa": 3,
+      "funk": 3,
+      "house": 1,
+      "reggae": 1
+    },
+    "pairedGrids": 32,
+    "topPresetAgreement": 0.28125,
+    "warning": "Heuristic nearest preset; no paired drum ground truth, so no groove accuracy claim. CPU runtime is not iPhone Safari performance."
+  },
+  "groove_by_grid": {
+    "oracle": {
+      "n": 40,
+      "generated": 36,
+      "empty": 4,
+      "unavailable": 0,
+      "sparse_at_most_four_hits": 7
+    },
+    "predicted": {
+      "n": 40,
+      "generated": 36,
+      "empty": 3,
+      "unavailable": 1,
+      "sparse_at_most_four_hits": 2
+    }
+  },
+  "exact_local_ci_groove_reproduction": true,
+  "beatnetplus_adapter_audit": {
+    "upstream_commit": "bb90eb0a9065b101a4b4c4cb2b2061950266cb4b",
+    "common_resampler": true,
+    "rows": [
+      {
+        "track": "00_BN1-129-Eb_comp",
+        "beats": 29,
+        "downbeats": 11,
+        "exact_match": true
+      },
+      {
+        "track": "00_Funk1-114-Ab_comp",
+        "beats": 40,
+        "downbeats": 17,
+        "exact_match": true
+      },
+      {
+        "track": "00_Rock1-130-A_solo",
+        "beats": 30,
+        "downbeats": 11,
+        "exact_match": true
+      }
+    ]
+  },
+  "checkpoint_provenance": {
+    "https://storage.googleapis.com/magentadata/js/checkpoints/groovae/tap2drum_2bar/config.json": {
+      "bytes": 178,
+      "sha256": "9d8b28c29eda854e1a64cd5c05364c4c0ae93544cbb768b051ffef91a7572cbd"
+    },
+    "https://storage.googleapis.com/magentadata/js/checkpoints/groovae/tap2drum_2bar/weights_manifest.json": {
+      "bytes": 1564,
+      "sha256": "9a3e43f02cb0782ad8f352012135de701c91649494b6f952a69a531fb70f9d87"
+    },
+    "https://storage.googleapis.com/magentadata/js/checkpoints/groovae/tap2drum_2bar/group1-shard1of1": {
+      "bytes": 16340076,
+      "sha256": "319ff769c148b61121d7f3b44c10c5c24e114bc118f906d96407f5e34a9b9ce0"
+    }
+  },
+  "workflows": {
+    "timing": "https://github.com/divesh04/jammate/actions/runs/48499129281",
+    "groove": "https://github.com/divesh04/jammate/actions/runs/48500960287",
+    "adapter_audit": "https://github.com/divesh04/jammate/actions/runs/48501511443"
+  },
+  "limits": [
+    "GuitarSet training overlap for Beat This and Basic Pitch; upstream BeatNet+ overlap unverified",
+    "No paired target drum accompaniment labels; cannot score musical fit",
+    "Oracle and predicted grids may select different two-bar windows",
+    "Prefix inference on CPU; not iPhone microphone or Safari validation"
+  ]
+}
