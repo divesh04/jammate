@@ -1,0 +1,46 @@
+name: GuitarSet neural head adaptation
+on:
+  push:
+    branches: [research/pretrained-beats]
+    paths: ['.github/workflows/guitar-adaptation.yml']
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        checkpoint: [small0, final0, hung0]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU inference dependencies
+        run: |
+          python -m pip install numpy==1.23.5 scipy==1.11.4
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install beat-this==1.0
+          python -m py_compile benchmark/guitar-adaptation.py
+      - name: Retrieve verified GuitarSet archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/guitarset"
+          cd "$RUNNER_TEMP/guitarset"
+          curl --fail --location --retry 2 --max-time 600 --output annotation.zip 'https://zenodo.org/records/3371780/files/annotation.zip?download=1'
+          curl --fail --location --retry 2 --max-time 600 --output audio_mono-mic.zip 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1'
+          printf '%s\n' 'b39b78e63d3446f2e54ddb7a54df9b10  annotation.zip' '275966d6610ac34999b58426beb119c3  audio_mono-mic.zip' | md5sum -c -
+      - name: Fit and validate guitar-specific head
+        env:
+          CHECKPOINT: ${{ matrix.checkpoint }}
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: python benchmark/guitar-adaptation.py "$RUNNER_TEMP/guitarset" "$CHECKPOINT" --epochs 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guitar-adapted-${{ matrix.checkpoint }}
+          path: guitar-training-results/
+          retention-days: 30
