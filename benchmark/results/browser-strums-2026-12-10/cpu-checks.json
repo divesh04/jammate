@@ -1,0 +1,6 @@
+{
+  "backend": "cpu",
+  "upstreamFramesMatchExactly": true,
+  "upstreamTemporaryTensorsRetained": 38,
+  "repeatedAnalysisAndCancellationLeak": 0
+}

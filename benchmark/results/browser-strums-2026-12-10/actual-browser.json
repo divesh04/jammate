@@ -1,0 +1,13 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "surface": "Codex in-app desktop browser",
+  "clips": [
+    {"clip":"00_BN1-129-Eb_comp","count":58,"onsetHash":"40babe13","seconds":0.8182,"tensorsBefore":245,"tensorsAfter":245},
+    {"clip":"00_Funk1-114-Ab_solo","count":40,"onsetHash":"d68c37ca","seconds":0.7432,"tensorsBefore":245,"tensorsAfter":245},
+    {"clip":"03_SS1-100-C#_comp","count":70,"onsetHash":"d33c800e","seconds":0.7667,"tensorsBefore":245,"tensorsAfter":245},
+    {"clip":"00_BN1-129-Eb_comp","count":58,"onsetHash":"40babe13","seconds":0.7474,"tensorsBefore":245,"tensorsAfter":245}
+  ],
+  "cancelled": {"name":"AbortError","tensorsAfter":245},
+  "afterCancel": {"count":58,"onsetHash":"40babe13","tensorsBefore":245,"tensorsAfter":245},
+  "limitation": "Not an iPhone Safari or live microphone test. Onset hashes are FNV-1a over comma-joined times rounded to 6 decimals."
+}

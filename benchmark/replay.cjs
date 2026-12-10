@@ -1,7 +1,7 @@
 // Replay production app.js detection and join decisions, not a replacement estimator.
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),readline=require('node:readline');
-const root=path.join(__dirname,'..'),app=fs.readFileSync(path.join(root,'app.js'),'utf8').split('// Release management:')[0];
-const tracker=require('../tracker'),rhythm=require('../rhythm'),grooves=require('../grooves');
+const root=process.env.JAMMATE_REPLAY_ROOT||path.join(__dirname,'..'),app=fs.readFileSync(path.join(root,'app.js'),'utf8').split('// Release management:')[0];
+const tracker=require(path.join(root,'tracker')),rhythm=require(path.join(root,'rhythm')),grooves=require(path.join(root,'grooves'));
 function replay(input,Model=rhythm.RhythmModel){
  const nodes={};const node=id=>nodes[id]??={value:({style:'rock',subdivision:'auto',sensitivity:'55',inputmode:'speaker',swing:'0',volume:'65'}[id]||''),checked:id==='follow',append(){},classList:{remove(){},toggle(){}}};
  const doc={hidden:false,getElementById:node,createElement:()=>({}),querySelectorAll:()=>[],addEventListener(){}};

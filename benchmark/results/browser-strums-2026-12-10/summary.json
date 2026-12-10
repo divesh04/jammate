@@ -1,0 +1,41 @@
+{
+  "backend": "wasm",
+  "n": 40,
+  "browserOnsets": {
+    "tp": 1795,
+    "fp": 300,
+    "fn": 162,
+    "f1": 0.8859822309970385
+  },
+  "browserVersusPython": {
+    "tp": 2085,
+    "fp": 10,
+    "fn": 2,
+    "f1": 0.9971305595408895
+  },
+  "medianInferenceSeconds": 0.7299672919999975,
+  "timing": {
+    "production": {
+      "estimated": 37,
+      "within1": 16,
+      "total": 40
+    },
+    "neuralEvents": {
+      "estimated": 40,
+      "within1": 15,
+      "total": 40
+    },
+    "beatThis": {
+      "estimated": 40,
+      "within1": 27,
+      "total": 40
+    }
+  },
+  "checks": {
+    "backend": "wasm",
+    "matchesUpstreamCpuWithinTolerance": true,
+    "maxAbsoluteDifference": 0.00008763372898101807,
+    "repeatedAnalysisAndCancellationLeak": 0
+  },
+  "limitation": "Public GuitarSet pilot with training overlap. Production uses causal join within the clipped input; neural event estimator uses fixed 14-second prefix. No personal audio or iPhone Safari validation."
+}

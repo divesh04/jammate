@@ -1,0 +1,6 @@
+{
+  "backend": "wasm",
+  "matchesUpstreamCpuWithinTolerance": true,
+  "maxAbsoluteDifference": 0.00008763372898101807,
+  "repeatedAnalysisAndCancellationLeak": 0
+}
