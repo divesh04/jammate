@@ -1,0 +1,11 @@
+import {createRequire} from 'node:module';
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {fileURLToPath} from 'node:url';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const require=createRequire(import.meta.url);const {chromium}=require('./eval-deps/node_modules/playwright');
+const clips=path.join(root,'harmony-results/clips'),manifest=JSON.parse(fs.readFileSync(path.join(clips,'manifest.json')));
+const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!file.startsWith(root+path.sep)){res.writeHead(403).end();return;}try{const ext=path.extname(file);res.setHeader('Content-Type',ext==='.html'?'text/html':ext==='.js'||ext==='.mjs'?'text/javascript':ext==='.wav'?'audio/wav':'application/octet-stream');res.end(fs.readFileSync(file));}catch{res.writeHead(404).end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required']});const results=[];
+try{for(const item of manifest){const page=await browser.newPage();try{await page.goto(base+'/benchmark/live-beatfinder.html');const result=await page.evaluate(async url=>await window.runTest(url),base+'/harmony-results/clips/'+encodeURIComponent(item.file));results.push({...item,...result});console.log(JSON.stringify(results.at(-1)));}catch(e){results.push({...item,error:String(e)});console.log(JSON.stringify(results.at(-1)));}finally{await page.close();}}}finally{await browser.close();server.close();}
+const valid=results.filter(x=>Number.isFinite(x.estimated));const summary={n:results.length,locks:valid.length,errors:results.filter(x=>x.error).length,within_1_pct_all:100*valid.filter(x=>Math.abs(x.estimated-x.bpm)<=1).length/results.length,octave_error_pct_locked:valid.length?100*valid.filter(x=>[.5,2].some(k=>Math.abs(x.estimated/x.bpm-k)<.05*k)).length/valid.length:null};
+fs.writeFileSync(path.join(root,'harmony-results/live-tempo.json'),JSON.stringify({summary,results},null,2));console.log(JSON.stringify(summary));if(results.every(x=>x.error))throw Error('All browser trials failed; inspect logs');
