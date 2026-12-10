@@ -20,6 +20,8 @@ Use the last complete two-bar window that fits inside each prefix, separately on
 
 Tap2Drum checkpoint: `https://storage.googleapis.com/magentadata/js/checkpoints/groovae/tap2drum_2bar`. Use Magenta JS 1.23.1, TensorFlow.js 2.8.6 CPU backend, deterministic zero-temperature decoding, 32 sixteenth-note steps, constant tap velocity, and within-step onset timing. Clip the last rounding bin rather than passing a 33rd step. Check for invalid output and tensor leaks.
 
+The first execution stopped at the first empty generated pattern. The completed benchmark counts empty patterns as model failures and continues, without changing model inputs or decoding settings. Hash and record every checkpoint response, then serve those same bytes on runner-local HTTP to both Magenta and TensorFlow.js.
+
 Rank JamMate's existing 18 presets by a deliberately simple drum-pattern similarity: match kick, snare, and cymbal hit positions within half a sixteenth step, weight kick/snare twice the cymbals, and penalize timing differences. Include the application's actual swing scheduling and ghost-hit positions. Velocity/accents, drum timbre, and guitar style are not used in this first ranking. Ties and narrow margins should remain visible. Generated MIDI and event JSON are experimental outputs, not a measure of musical quality.
 
 GuitarSet has no paired target drum accompaniments, so this experiment cannot report groove-selection accuracy. Evaluate generation completion, onset detection, grid availability, preset collapse/ties, and sensitivity to the beat grid. Listening and fresh user recordings are required before deployment. CI CPU times do not predict Safari performance.
