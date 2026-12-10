@@ -32,3 +32,6 @@ Fourth top-level tab, with the existing orange theme. Vendored upstream Pitchy v
 
 ## v0.4.12 — drummer microphone handoff
 Stop microphone capture and disconnect input at the existing 25-second cutoff, but retain the current audio-session category until drum playback stops. Avoids explicitly reconfiguring the iOS output route during the jam. During the five seconds following capture release, attempt to resume an interrupted audio context at most once per 300 ms. If the scheduler falls behind, skip missed subdivisions while preserving the measure phase rather than resetting to the downbeat. No gain boost, no microphone kept alive, and no changes to tempo estimation. Simulated capture release, session transition, recovery and phase tests passed; physical iPhone routing and audible playback are not verified.
+
+## v0.4.13 — priority 1: tempo range and octave selection
+Experimental automatic range 50–220 BPM; manual drummer range 35–220 BPM. Removes unconditional half-time override and high-tempo penalty. Interpolated overlap-normalized periodicity scores emphasize direct beat evidence and intervals between all and strong attacks. Reports plausible octave alternatives. Synthetic periodic and accented subdivision tests passed. GuitarSet and physical phone tests pending. Groove rules, learning duration, microphone cutoff and other modes are unchanged.
