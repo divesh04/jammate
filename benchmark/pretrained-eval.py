@@ -35,6 +35,9 @@ def pcm(x):
     if np.issubdtype(x.dtype,np.unsignedinteger):return (x.astype(np.float32)-128)/128
     return x.astype(np.float32)
 def load(method,model_path):
+    if method.startswith("beatnetplus-"):
+        from beatnetplus_backend import load_beatnetplus
+        return load_beatnetplus(model_path)
     if method.startswith("beatthis-"):
         import torch
         torch.set_num_threads(2)
@@ -76,7 +79,7 @@ def main():
     for name,checksum in {"annotation.zip":"b39b78e63d3446f2e54ddb7a54df9b10","audio_mono-mic.zip":"275966d6610ac34999b58426beb119c3"}.items():verify(a.archives/name,checksum)
     out=pathlib.Path("pretrained-results");out.mkdir(exist_ok=True)
     infer,close=load(a.method,a.model)
-    rows=[]
+    rows=[];events={}
     try:
         with zipfile.ZipFile(a.archives/"annotation.zip") as az,zipfile.ZipFile(a.archives/"audio_mono-mic.zip") as wz:
             anns={pathlib.PurePosixPath(n).stem:n for n in az.namelist() if n.endswith(".jams") and not pathlib.PurePosixPath(n).name.startswith("._")}
@@ -93,6 +96,7 @@ def main():
                     t=time.perf_counter();b,d=infer(x,sr);row["inference_seconds"]=time.perf_counter()-t
                     b=np.asarray(b,dtype=float);d=np.asarray(d,dtype=float)
                     b=np.unique(b[np.isfinite(b)&(b>=0)&(b<duration)]);d=np.unique(d[np.isfinite(d)&(d>=0)&(d<duration)])
+                    events[track]={"beats":b.tolist(),"downbeats":d.tolist()}
                     est=estimate(b);row["estimated_bpm"]=est
                     for name,ref_events,pred in [("beat",b_ref,b),("downbeat",d_ref,d)]:
                         if name=="downbeat" and a.method=="madmom":continue
@@ -111,6 +115,7 @@ def main():
     assert len(rows)==240
     summary=dict(method=a.method,dataset="GuitarSet CC BY 4.0 doi:10.5281/zenodo.3371780",training_overlap="known possible overlap" if a.method in ("beatthis-small0","beatthis-final0") else "not independently verified",overall=summarize(rows),by_mode={m:summarize([r for r in rows if r["mode"]==m]) for m in ["comp","solo"]})
     (out/"summary.json").write_text(json.dumps(summary,indent=2));print("SUMMARY",json.dumps(summary,indent=2),flush=True)
+    (out/"events.json").write_text(json.dumps(events))
     with (out/"tracks.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=sorted(set().union(*(r.keys() for r in rows))));w.writeheader();w.writerows(rows)
     if all(r.get("error") for r in rows):raise RuntimeError("All inference calls failed")

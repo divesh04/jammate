@@ -1,0 +1,64 @@
+name: Guitar model comparison
+on:
+  push:
+    branches: [research/guitar-groove-models]
+    paths: ['.github/workflows/guitar-models.yml', 'benchmark/beatnetplus_backend.py']
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        method: [beatthis-final0, beatnetplus-nonpercussive, beatnetplus-generic]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install pinned CPU inference packages
+        run: |
+          python -m pip install numpy==1.23.5 scipy==1.11.4
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Install Beat This baseline
+        if: matrix.method == 'beatthis-final0'
+        run: python -m pip install beat-this==1.0
+      - name: Install BeatNet Plus research dependencies
+        if: startsWith(matrix.method, 'beatnetplus-')
+        run: |
+          python -m pip install 'Cython<3' setuptools wheel mido librosa==0.10.2.post1 matplotlib==3.7.5
+          python -m pip install --no-build-isolation madmom==0.16.1
+          git clone https://github.com/mjhydri/BeatNet-Plus.git "$RUNNER_TEMP/beatnetplus"
+          git -C "$RUNNER_TEMP/beatnetplus" checkout bb90eb0a9065b101a4b4c4cb2b2061950266cb4b
+          echo "PYTHONPATH=$RUNNER_TEMP/beatnetplus/src" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: dataset
+        with:
+          path: ${{ runner.temp }}/guitarset
+          key: guitarset-v1.1.0-275966d6610ac34999b58426beb119c3
+      - name: Download official GuitarSet archives
+        if: steps.dataset.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/guitarset"
+          cd "$RUNNER_TEMP/guitarset"
+          curl --fail --location --retry 2 --max-time 600 --output annotation.zip 'https://zenodo.org/records/3371780/files/annotation.zip?download=1'
+          curl --fail --location --retry 2 --max-time 600 --output audio_mono-mic.zip 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1'
+      - name: Evaluate the same 240 fourteen-second guitar clips
+        env:
+          METHOD: ${{ matrix.method }}
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+          MPLBACKEND: Agg
+        run: |
+          model="$RUNNER_TEMP/beatnetplus/src/BeatNetPlus/models/af_non_percussive_weights.pt"
+          if [ "$METHOD" = beatnetplus-generic ]; then model="$RUNNER_TEMP/beatnetplus/src/BeatNetPlus/models/generic_main_weights.pt"; fi
+          python benchmark/pretrained-eval.py "$RUNNER_TEMP/guitarset" "$METHOD" --model "$model"
+          python -c 'import json; s=json.load(open("pretrained-results/summary.json")); assert s["overall"]["errors"] == 0, s'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing-${{ matrix.method }}
+          path: pretrained-results/
+          retention-days: 30
