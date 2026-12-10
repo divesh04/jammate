@@ -1,0 +1,61 @@
+name: Pretrained beat tracking benchmark
+on:
+  push:
+    branches: [research/pretrained-beats]
+    paths: ['.github/workflows/pretrained-beats.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        method: [beatthis-small0, beatthis-final0, beatthis-hung0, beatnet, madmom]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install numerical dependencies
+        run: python -m pip install numpy==1.23.5 scipy==1.11.4
+      - name: Install Beat This CPU inference
+        if: startsWith(matrix.method, 'beatthis-')
+        run: |
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install beat-this==1.0
+      - name: Install Madmom research baseline
+        if: matrix.method == 'madmom'
+        run: |
+          python -m pip install 'Cython<3' setuptools wheel mido
+          python -m pip install --no-build-isolation madmom==0.16.1
+      - name: Install BeatNet WASM implementation and verify model
+        if: matrix.method == 'beatnet'
+        run: |
+          npm install --prefix benchmark/neural-deps --ignore-scripts --no-audit --no-fund --no-package-lock @jgorset/beatnet@1.0.1
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/beatnet.onnx" 'https://github.com/jgorset/beatnet/releases/download/v1.0.0/beatnet.onnx'
+          echo '1e4d3e945cb1273ef2c1f611630e697cbe01815f2885bfb716a78a57f301869f  '"$RUNNER_TEMP/beatnet.onnx" | sha256sum -c -
+      - name: Download official GuitarSet archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/guitarset"
+          cd "$RUNNER_TEMP/guitarset"
+          curl --fail --location --retry 2 --max-time 600 --output annotation.zip 'https://zenodo.org/records/3371780/files/annotation.zip?download=1'
+          curl --fail --location --retry 2 --max-time 600 --output audio_mono-mic.zip 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1'
+          printf '%s\n' 'b39b78e63d3446f2e54ddb7a54df9b10  annotation.zip' '275966d6610ac34999b58426beb119c3  audio_mono-mic.zip' | md5sum -c -
+      - name: Evaluate first 14 seconds of all 240 development recordings
+        env:
+          METHOD: ${{ matrix.method }}
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: python benchmark/pretrained-eval.py "$RUNNER_TEMP/guitarset" "$METHOD" --model "$RUNNER_TEMP/beatnet.onnx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pretrained-${{ matrix.method }}
+          path: pretrained-results/
+          retention-days: 14
