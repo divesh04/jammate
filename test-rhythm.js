@@ -5,3 +5,5 @@ const silent=new RhythmModel();for(let i=0;i<720;i++)silent.frame(i/60,0);assert
 assert.equal(chooseTempo([{bpm:132.5,score:.161},{bpm:66.5,score:.148}]).bpm,132.5);
 for(const bpm of [65,80,100]){const m=pulse(bpm,2,true),r=m.estimate(11.99,100,0);assert(r&&Math.abs(r.bpm-bpm)<=2,JSON.stringify({bpm,r}));console.log('Accented subdivisions',bpm,r.bpm);}
 const dense=new RhythmModel();for(let i=0;i<40;i++)dense.attack(i*.13,1);assert(['pop','funk'].includes(dense.suggest(125,0).id));console.log('All tempo tests passed');
+
+const fast=pulse(150),steady=pulse(150);for(let i=0;i<120;i++){const t=i/10,c=new Float64Array(24),d=new Float64Array(24),k=Math.floor(t/3.2)%2?2:9;c[k]=c[k+12]=1;d[9]=d[21]=1;fast.harmonicFrame(t,c);steady.harmonicFrame(t,d);}assert(Math.abs(fast.estimate(11.99,100,0,false).bpm-150)<=2);fast.lastEval=-Infinity;const assisted=fast.estimate(11.99,100,0,true);assert(assisted.harmonic&&assisted.harmonic.changes===3&&Math.abs(assisted.bpm-75)<=2);assert(Math.abs(steady.estimate(11.99,100,0,true).bpm-150)<=2);console.log('Chord assist: recurring harmony resolves pulse octave; unchanged harmony does not halve tempo');

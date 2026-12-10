@@ -19,5 +19,5 @@ for(const interval of [.03,.075,.15]){const d=phaseSlew(interval);assert(Math.ab
 playing=false;listening=true;ctx.currentTime=15;lastEstimate=15;tracker.nextBeat=t=>Math.ceil(t/.6)*.6;master={gain:{setTargetAtTime(){}}};
 setPhase(-100);assert(startDrums(true));assert(Math.abs(phaseApplied+.1)<1e-9);assert(next>=15.05);assert.equal(bpm,originalBpm);
 `);
-run(doc,win,nav,()=>1,()=>{},()=>1,class{},class{},{rock:{name:'Rock',level:1,k:[],s:[],h:[],swing:0}},async()=>({ok:true,json:async()=>({version:'0.4.13'})}),assert,changes,{now:()=>1000},()=>{});
+run(doc,win,nav,()=>1,()=>{},()=>1,class{},class{},{rock:{name:'Rock',level:1,k:[],s:[],h:[],swing:0}},async()=>({ok:true,json:async()=>({version:'0.4.14'})}),assert,changes,{now:()=>1000},()=>{});
 console.log('Mic cutoff releases capture without route switch; resume throttling, beat phase and existing phase tests passed');
