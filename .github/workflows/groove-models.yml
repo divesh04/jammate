@@ -1,0 +1,57 @@
+name: Guitar to groove pilot
+on:
+  push:
+    branches: [research/guitar-groove-models]
+    paths: ['.github/workflows/groove-models.yml', 'benchmark/groove-inputs.py', 'benchmark/tap2drum-eval.cjs', 'benchmark/groove-ranking.cjs']
+permissions:
+  contents: read
+jobs:
+  groove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned CPU inference packages
+        run: |
+          python -m pip install numpy==1.23.5 scipy==1.11.4 librosa==0.10.2.post1 basic-pitch==0.4.0 tflite-runtime==2.14.0
+          python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install beat-this==1.0
+          npm install --prefix benchmark/groove-deps --ignore-scripts --no-audit --no-fund @magenta/music@1.23.1 @tensorflow/tfjs@2.8.6 @tonejs/midi@2.0.28
+      - uses: actions/cache@v4
+        id: dataset
+        with:
+          path: ${{ runner.temp }}/guitarset
+          key: guitarset-v1.1.0-275966d6610ac34999b58426beb119c3
+      - name: Download official GuitarSet archives
+        if: steps.dataset.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/guitarset"
+          cd "$RUNNER_TEMP/guitarset"
+          curl --fail --location --retry 2 --max-time 600 --output annotation.zip 'https://zenodo.org/records/3371780/files/annotation.zip?download=1'
+          curl --fail --location --retry 2 --max-time 600 --output audio_mono-mic.zip 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1'
+      - name: Extract guitar onsets and oracle versus detected beat grids
+        env:
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+          NUMBA_NUM_THREADS: '2'
+        run: python benchmark/groove-inputs.py "$RUNNER_TEMP/guitarset"
+      - name: Generate Tap2Drum patterns and rank existing JamMate grooves
+        run: node benchmark/tap2drum-eval.cjs
+      - name: Record installed dependency versions
+        if: always()
+        run: |
+          mkdir -p groove-results
+          python -m pip freeze > groove-results/python-packages.txt
+          cp benchmark/groove-deps/package-lock.json groove-results/npm-lock.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guitar-to-groove-pilot
+          path: groove-results/
+          retention-days: 30
