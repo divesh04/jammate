@@ -1,0 +1,47 @@
+name: Meyda and BeatFinder GuitarSet evaluation
+on:
+  push:
+    branches: [research/meyda-beatfinder]
+    paths: ['.github/workflows/meyda-beatfinder.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned evaluation dependencies
+        run: |
+          python -m pip install numpy==2.2.6 scipy==1.15.3
+          npm install --prefix benchmark/eval-deps --ignore-scripts --no-audit --no-fund --no-package-lock meyda@5.6.3 realtime-bpm-analyzer@5.0.15 playwright@1.56.1
+          curl --fail --location --retry 2 --output benchmark/upstream-beatfinder.mjs 'https://raw.githubusercontent.com/MrEricSir/beatfinder/fa9e2b940fbdb5a788227c46829b5846ab2a267c/beatfinder.js'
+          test "$(git hash-object benchmark/upstream-beatfinder.mjs)" = bb8e82e4ba226c5fc9156a78442867c4280311f7
+          node benchmark/harmony-eval.cjs --self-test
+      - name: Retrieve official GuitarSet archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/guitarset"
+          cd "$RUNNER_TEMP/guitarset"
+          curl --fail --location --retry 2 --max-time 600 --output annotation.zip 'https://zenodo.org/records/3371780/files/annotation.zip?download=1'
+          curl --fail --location --retry 2 --max-time 600 --output audio_mono-mic.zip 'https://zenodo.org/records/3371780/files/audio_mono-mic.zip?download=1'
+          printf '%s\n' 'b39b78e63d3446f2e54ddb7a54df9b10  annotation.zip' '275966d6610ac34999b58426beb119c3  audio_mono-mic.zip' | md5sum -c -
+      - name: Benchmark chord boundaries (240 tracks)
+        run: python benchmark/harmony-eval.py "$RUNNER_TEMP/guitarset"
+      - name: Benchmark full BeatFinder live BPM (20 stratified recordings)
+        run: |
+          node benchmark/eval-deps/node_modules/playwright/cli.js install chromium
+          node benchmark/live-beatfinder.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: meyda-beatfinder-development
+          path: |
+            harmony-results/*.json
+            harmony-results/*.csv
+          retention-days: 14
