@@ -1,0 +1,41 @@
+name: BeatNet Plus adapter audit
+on:
+  push:
+    branches: [research/guitar-groove-models]
+    paths: ['.github/workflows/beatnetplus-audit.yml', 'benchmark/beatnetplus-audit.py']
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install pinned research dependencies
+        run: |
+          python -m pip install numpy==1.23.5 scipy==1.11.4
+          python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'Cython<3' setuptools wheel mido librosa==0.10.2.post1 matplotlib==3.7.5
+          python -m pip install --no-build-isolation madmom==0.16.1
+          git clone https://github.com/mjhydri/BeatNet-Plus.git "$RUNNER_TEMP/beatnetplus"
+          git -C "$RUNNER_TEMP/beatnetplus" checkout bb90eb0a9065b101a4b4c4cb2b2061950266cb4b
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/guitarset
+          key: guitarset-v1.1.0-275966d6610ac34999b58426beb119c3
+          fail-on-cache-miss: true
+      - name: Compare exact beat events on three recordings
+        env:
+          MPLBACKEND: Agg
+          OMP_NUM_THREADS: '2'
+        run: |
+          export PYTHONPATH="$RUNNER_TEMP/beatnetplus/src"
+          python benchmark/beatnetplus-audit.py "$RUNNER_TEMP/guitarset" "$RUNNER_TEMP/beatnetplus/src/BeatNetPlus/models/af_non_percussive_weights.pt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beatnetplus-adapter-audit
+          path: audit-results/
+          retention-days: 30
