@@ -1,0 +1,22 @@
+JamMate neural rhythm experiment
+
+Beat This! (small0 checkpoint and model architecture)
+Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria
+MIT license, included in BEAT-THIS-LICENSE.txt.
+https://github.com/CPJKU/beat_this
+The model was exported to ONNX; preprocessing and minimal peak decoding were
+ported to JavaScript. No retraining or quantization was applied.
+
+Basic Pitch (model and note decoding)
+Copyright Spotify AB. Apache License 2.0, included in BASIC-PITCH-LICENSE.txt.
+https://github.com/spotify/basic-pitch-ts
+The browser windowing code was adapted for bounded memory and worker execution.
+
+ONNX Runtime Web: Microsoft, MIT license (ONNX-RUNTIME-LICENSE.txt).
+TensorFlow.js: Google, Apache License 2.0. See TENSORFLOW-LICENSE.txt and the
+worker.js.LEGAL.txt file for bundled dependency notices.
+
+Public verification audio: GuitarSet 1.1.0, Xi et al., CC BY 4.0.
+https://doi.org/10.5281/zenodo.3371780
+Audio is not bundled in this app. GuitarSet overlaps Beat This! training data;
+verification results do not establish unseen-player accuracy.

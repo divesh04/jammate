@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101a1d"><title>JamMate · Neural rhythm</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+  <header><a href="https://divesh04.github.io/jammate/" class="brand">JamMate<span>GUITAR → GROOVE</span></a><span class="badge">EARLY ACCESS</span></header>
+  <section class="intro"><p class="eyebrow">YOUR GUITAR SETS THE PULSE</p><h1>Find your rhythm.<br><em>Bring in the drums.</em></h1><p>Play a short take. Beat This! finds the beat, and Basic Pitch listens for your strums.</p></section>
+  <section class="card capture"><div class="section-title"><h2>1. Give it a take</h2><span>14 seconds</span></div><p>Start playing as soon as recording begins. Use a clean guitar signal and a steady rhythm.</p>
+    <div class="actions"><button id="record" class="primary">Record guitar</button><button id="choose">Choose audio file</button><button id="cancel" class="quiet" hidden>Cancel</button></div><input id="file" type="file" accept="audio/*" hidden>
+    <div class="status-row"><span id="status" role="status" aria-live="polite">Ready when you are.</span><span id="elapsed"></span></div><progress id="recordProgress" value="0" max="14" hidden aria-label="Recording progress"></progress>
+    <p class="small">Audio stays on this device. Models download on first use (about 27 MB). Files use the first 14 seconds; 4 seconds minimum.</p>
+  </section>
+  <section id="result" class="card" hidden><div class="section-title"><h2>2. Hear the groove</h2><span id="sourceName"></span></div>
+    <div class="metrics"><div><strong id="detectedTempo">—</strong><span>BPM DETECTED</span></div><div><strong id="strumCount">—</strong><span>STRUMS</span></div><div><strong id="beatCount">—</strong><span>BEATS</span></div></div>
+    <p id="finding"></p><canvas id="timeline" width="1000" height="150" aria-label="Detected beats and guitar strums across the recording" role="img"></canvas><p class="legend"><span class="beat-key">│</span> Beats &nbsp; <span class="strum-key">●</span> Strums <span class="small">· height shows accent strength</span></p>
+    <div class="settings"><label>Drum groove<select id="groove"></select></label><label>Tempo<input id="tempo" type="number" min="35" max="220" step="0.1" value="100"></label></div>
+    <div class="actions"><button id="half" class="quiet">½ tempo</button><button id="double" class="quiet">2× tempo</button></div>
+    <div class="actions playback"><button id="playTake" class="primary">Play take + drums</button><button id="playDrums">Play drums</button><button id="stop" class="quiet" disabled>Stop</button></div>
+    <label class="volume">Drum volume <input id="volume" type="range" min="0" max="100" value="45"></label><p id="playStatus" role="status" class="small"></p>
+  </section>
+  <footer><p>Experimental · Beat This! small0 + Basic Pitch</p><p>Groove suggestions use strum density and off-beat accents. They are a starting point: choose any of JamMate’s 18 grooves. Current presets use 4/4.</p><p><a href="./licenses/NOTICE.txt">Model credits & licenses</a></p></footer>
+</main><script src="grooves.js"></script><script type="module" src="demo.mjs"></script></body></html>

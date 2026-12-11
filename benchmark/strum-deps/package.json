@@ -5,6 +5,7 @@
     "@spotify/basic-pitch": "1.0.1",
     "@tensorflow/tfjs": "3.21.0",
     "@tensorflow/tfjs-backend-wasm": "3.21.0",
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "onnxruntime-web": "1.31.1"
   }
 }

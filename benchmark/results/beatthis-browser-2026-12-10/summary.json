@@ -1,0 +1,25 @@
+{
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "loadSeconds": 0.640699999988079,
+  "heartbeats": 2149,
+  "cancellation": true,
+  "recovery": true,
+  "invalidSamplesRejected": true,
+  "silenceRejected": true,
+  "repeatedResultStable": true,
+  "clips": 40,
+  "checkpoint": "small0",
+  "browserPythonBeatAndDownbeatTimesExact": true,
+  "maxLogitError": 0.00010037422180175781,
+  "medianBeatSeconds": 0.48284999999403955,
+  "medianStrumSeconds": 0.7370999999940395,
+  "medianCombinedSeconds": 1.2236500000059605,
+  "within1Bpm": 29,
+  "usableGrids": 33,
+  "limitations": [
+    "Public GuitarSet pilot overlaps upstream training",
+    "No iPhone or Safari run",
+    "No personal audio",
+    "Groove selection remains heuristic"
+  ]
+}
