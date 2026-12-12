@@ -1,0 +1,27 @@
+JamMate Drummer audio models
+
+Beat This! (small0 checkpoint and model architecture)
+Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria
+MIT license, included in BEAT-THIS-LICENSE.txt.
+https://github.com/CPJKU/beat_this
+The model was exported to ONNX; preprocessing and minimal peak decoding were
+ported to JavaScript. No retraining or quantization was applied.
+
+Basic Pitch (model and note decoding)
+Copyright Spotify AB. Apache License 2.0, included in BASIC-PITCH-LICENSE.txt.
+https://github.com/spotify/basic-pitch-ts
+The browser windowing code was adapted for bounded memory and worker execution.
+
+ONNX Runtime Web: Microsoft, MIT license (ONNX-RUNTIME-LICENSE.txt).
+TensorFlow.js: Google, Apache License 2.0. See TENSORFLOW-LICENSE.txt and the
+worker.js.LEGAL.txt file for bundled dependency notices.
+
+Public verification audio: GuitarSet 1.1.0, Xi et al., CC BY 4.0.
+https://doi.org/10.5281/zenodo.3371780
+GuitarSet overlaps Beat This! training data;
+verification results do not establish unseen-player accuracy.
+
+The small0 checkpoint comes from the upstream Beat This! authors.
+Source SHA256 6074be2c4d490c5f6101fcc374a1ec72ae93456e23bb6019783b849f5dc7d47b
+ONNX SHA256 78eaac5e10ed2eb30fcba6cab0ac97f2ec202f0897252b2cca3bcdeb7b238627
+Basic Pitch model revision 2d498f82b61c71898edf0e8dd661b99076676c8b
