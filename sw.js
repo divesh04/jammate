@@ -1,8 +1,8 @@
 'use strict';
-const VERSION='0.4.14',CACHE='jammate-v'+VERSION;
+const VERSION='0.4.15',CACHE='jammate-v'+VERSION;
 const SCOPE=self.registration.scope;
 const url=p=>new URL(p,SCOPE).href;
-const FILES=['./index.html','./tuner.html','./tuner.mjs?v='+VERSION,'./tuner-core.mjs','./vendor/pitchy.mjs','./vendor/fft.mjs','./vae.html','./jjazz.html','./jjazz-core.js?v='+VERSION,'./jjazz-player.js?v='+VERSION,'./jjazz-lab.js?v='+VERSION,'./vae-core.js?v='+VERSION,'./vae-lab.js?v='+VERSION,'./style.css?v='+VERSION,'./navigation.js?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./manifest.webmanifest','./icon.svg','./icon.svg?v='+VERSION];
+const FILES=['./jam-grid.js?v='+VERSION,'./index.html','./tuner.html','./tuner.mjs?v='+VERSION,'./tuner-core.mjs','./vendor/pitchy.mjs','./vendor/fft.mjs','./vae.html','./jjazz.html','./jjazz-core.js?v='+VERSION,'./jjazz-player.js?v='+VERSION,'./jjazz-lab.js?v='+VERSION,'./vae-core.js?v='+VERSION,'./vae-lab.js?v='+VERSION,'./style.css?v='+VERSION,'./navigation.js?v='+VERSION,'./tracker.js?v='+VERSION,'./rhythm.js?v='+VERSION,'./app.js?v='+VERSION,'./grooves.js?v='+VERSION,'./manifest.webmanifest','./icon.svg','./icon.svg?v='+VERSION];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(CACHE);
  await c.addAll(FILES.map(p=>new Request(url(p),{cache:'reload'})));
@@ -40,6 +40,11 @@ self.addEventListener('fetch',e=>{
   const hit=await c.match(req);
   if(hit)return hit;
   // Unknown/new-version assets must come from the network, not another release.
+  if (u.pathname.startsWith(new URL('jam-models/',SCOPE).pathname)) {
+    const response=await fetch(req);
+    if(response.ok) {try {await c.put(req,response.clone());} catch {}}
+    return response;
+  }
   try{return await fetch(req);}catch{return await caches.match(req)||Response.error();}
  })());
 });

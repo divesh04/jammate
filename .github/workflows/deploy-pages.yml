@@ -52,6 +52,12 @@ jobs:
           cp vendor/pitchy.mjs vendor/fft.mjs vendor/PITCHY-LICENSE.txt vendor/FFT-LICENSE.txt _site/vendor/
           cp node_modules/@magenta/music/dist/magentamusic.js _site/vendor/magentamusic.js
           if [ -f node_modules/@magenta/music/LICENSE ]; then cp node_modules/@magenta/music/LICENSE _site/vendor/MAGENTA-LICENSE.txt; fi
+      - name: Package Drummer audio models
+        run: |
+          npm ci --prefix jam-models --no-audit --no-fund
+          cp jam-grid.js _site/
+          node jam-models/build.mjs _site/jam-models
+          node test-jam-grid.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
